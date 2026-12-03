@@ -4,11 +4,34 @@ import { CONTACT_INFO } from '../data/content';
 import { PartnersMarquee } from '../components/PartnersMarquee';
 import { MetricsTicker } from '../components/MetricsTicker';
 import { Hero } from '../components/Hero';
-
 import { WhyUsBento } from '../components/WhyUsBento';
 import { RealisationsSection } from '../components/RealisationsSection';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export function HomePage({ onNavigate, onOpenBooking }) {
+  const { lang } = useLanguage();
+
+  const ctaContent = {
+    fr: {
+      title: "Un projet technologique ou une question stratégique ?",
+      desc: "Toutes les prises de rendez-vous et sessions de cadrage stratégique sont payantes, avec règlement sécurisé en ligne. Bénéficiez d'une étude approfondie et personnalisée pour structurer vos projets technologiques.",
+      btn: "Prendre Rendez-vous"
+    },
+    en: {
+      title: "A Technology Project or Strategic Challenge?",
+      desc: "All strategic scoping appointments and sessions are paid engagements with secure online checkout. Benefit from an in-depth, personalized evaluation to architect your technology initiatives.",
+      btn: "Book an Appointment"
+    },
+    pt: {
+      title: "Um projeto tecnológico ou desafio estratégico?",
+      desc: "Todas as sessões de alinhamento e consultoria estratégica são remuneradas com pagamento seguro online. Conte com uma análise aprofundada e personalizada para estruturar seus projetos tecnológicos.",
+      btn: "Agendar Reunião"
+    }
+  }[lang] || {
+    title: "Un projet technologique ou une question stratégique ?",
+    desc: "Toutes les prises de rendez-vous et sessions de cadrage stratégique sont payantes, avec règlement sécurisé en ligne. Bénéficiez d'une étude approfondie et personnalisée pour structurer vos projets technologiques.",
+    btn: "Prendre Rendez-vous"
+  };
   return (
     <div>
       {/* Blueprint Architectural Hero Section (Matching user mockup) */}
@@ -45,7 +68,7 @@ export function HomePage({ onNavigate, onOpenBooking }) {
                 marginBottom: '16px'
               }}
             >
-              Un projet technologique ou une question stratégique ?
+              {ctaContent.title}
             </h2>
             <p
               style={{
@@ -56,8 +79,7 @@ export function HomePage({ onNavigate, onOpenBooking }) {
                 lineHeight: 1.65
               }}
             >
-              Toutes les prises de rendez-vous et sessions de cadrage stratégique sont payantes, avec règlement sécurisé en ligne.
-              Bénéficiez d'une étude approfondie et personnalisée pour structurer vos projets technologiques.
+              {ctaContent.desc}
             </p>
             <button
               onClick={() => onNavigate('contact')}
@@ -70,7 +92,7 @@ export function HomePage({ onNavigate, onOpenBooking }) {
               }}
             >
               <Calendar size={20} />
-              <span>Prendre Rendez-vous</span>
+              <span>{ctaContent.btn}</span>
             </button>
           </div>
         </div>

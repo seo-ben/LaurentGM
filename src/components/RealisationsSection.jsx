@@ -5,7 +5,7 @@ import { RealisationModal } from './RealisationModal';
 import { useLanguage } from '../i18n/LanguageContext';
 
 export function RealisationsSection({ onNavigate, onOpenBooking }) {
-  const { realisations, t } = useLanguage();
+  const { realisations, t, lang } = useLanguage();
   const [items, setItems] = useState(() => getStoredRealisations());
   const [selectedItem, setSelectedItem] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -16,7 +16,7 @@ export function RealisationsSection({ onNavigate, onOpenBooking }) {
   const localizedItems = useMemo(() => {
     return items.map((item) => {
       const trans = realisations.find((r) => r.id === item.id);
-      return trans ? { ...item, ...trans, image: item.image || trans.image } : item;
+      return trans ? { ...item, ...trans, image: item.image !== undefined ? item.image : trans.image } : item;
     });
   }, [items, realisations]);
 
@@ -82,15 +82,20 @@ export function RealisationsSection({ onNavigate, onOpenBooking }) {
     setSelectedItem(localizedItems[prevIndex]);
   };
 
-  // Find images by id or fallback to item index
-  const img1 = localizedItems.find((r) => r.id === 'realisation-1') || localizedItems[0] || {};
-  const img2 = localizedItems.find((r) => r.id === 'realisation-2') || localizedItems[1] || localizedItems[0] || {};
-  const img3 = localizedItems.find((r) => r.id === 'realisation-3') || localizedItems[2] || localizedItems[0] || {};
-  const img4 = localizedItems.find((r) => r.id === 'realisation-4') || localizedItems[3] || localizedItems[0] || {};
-  const img5 = localizedItems.find((r) => r.id === 'realisation-5') || localizedItems[4] || localizedItems[0] || {};
-  const img6 = localizedItems.find((r) => r.id === 'realisation-6') || localizedItems[5] || localizedItems[0] || {};
-  const img7 = localizedItems.find((r) => r.id === 'realisation-7') || localizedItems[6] || localizedItems[0] || {};
-  const img8 = localizedItems.find((r) => r.id === 'realisation-8') || localizedItems[7] || localizedItems[0] || {};
+  // Attribution dynamique des 8 tuiles de la mosaïque selon les réalisations disponibles
+  const getItemAt = (idx) => {
+    if (!localizedItems.length) return {};
+    return localizedItems[idx % localizedItems.length] || {};
+  };
+
+  const img1 = getItemAt(0);
+  const img2 = getItemAt(1);
+  const img3 = getItemAt(2);
+  const img4 = getItemAt(3);
+  const img5 = getItemAt(4);
+  const img6 = getItemAt(5);
+  const img7 = getItemAt(6);
+  const img8 = getItemAt(7);
 
   return (
     <section
@@ -98,7 +103,7 @@ export function RealisationsSection({ onNavigate, onOpenBooking }) {
       id="realisations-section"
       className="realisations-section-wrapper"
       style={{
-        padding: '75px 0 90px',
+        padding: '40px 0 90px',
         position: 'relative',
         overflow: 'hidden'
       }}
@@ -285,7 +290,13 @@ export function RealisationsSection({ onNavigate, onOpenBooking }) {
                 boxShadow: 'var(--shadow-sm)'
               }}
             >
-              <span>Consulter toutes nos réalisations & détails</span>
+              <span>
+                {lang === 'en'
+                  ? 'View all case studies & project details'
+                  : lang === 'pt'
+                  ? 'Consultar todas as realizações & detalhes'
+                  : 'Consulter toutes nos réalisations & détails'}
+              </span>
               <ArrowRight size={17} />
             </button>
           </div>

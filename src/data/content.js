@@ -364,30 +364,6 @@ export const REALISATIONS = [
     impact: "45+ cadres formés • 3 cas d'usage déployés en 30 jours"
   },
   {
-    id: "realisation-2",
-    title: "Conférence Prospective : Technologies de Rupture & Économie Africaine",
-    category: "conferences",
-    categoryLabel: "Conférences & Keynotes",
-    image: "/assets/realisations/realisation-2.jpg",
-    location: "Forum Régional de l'Innovation",
-    date: "2023",
-    client: "Écosystème Entrepreneuriat & Investisseurs",
-    shortDesc: "Keynote plénière sur les opportunités concrètes offertes par l'IA, la blockchain et l'informatique quantique.",
-    impact: "300+ participants • Retombées presse et partenariats créés"
-  },
-  {
-    id: "realisation-3",
-    title: "Architecture Deep Tech & Ingénierie des Modèles IA",
-    category: "rd-tech",
-    categoryLabel: "R&D & Deep Tech",
-    image: "/assets/realisations/realisation-3.jpg",
-    location: "Laboratoire R&D",
-    date: "2024",
-    client: "Projet d'Innovation Deep Tech",
-    shortDesc: "Recherche appliquée sur les réseaux de neurones, vision par ordinateur et modèles prédictifs adaptés au terrain.",
-    impact: "99.4% de précision algorithmique • Souveraineté des données"
-  },
-  {
     id: "realisation-4",
     title: "Session de Recherche & Modélisation R&D Approfondie",
     category: "rd-tech",
@@ -422,18 +398,6 @@ export const REALISATIONS = [
     client: "Fintech & Plateformes Web",
     shortDesc: "Déploiement de micro-services scalables, conteneurisation sécurisée et pipelines de données automatisés.",
     impact: "Temps de calcul divisé par 4 • Réduction facture cloud -28%"
-  },
-  {
-    id: "realisation-7",
-    title: "Accompagnement Terrain & Conseil Exécutif Personnalisé",
-    category: "audits",
-    categoryLabel: "Audits & Stratégie",
-    image: "/assets/realisations/realisation-7.jpg",
-    location: "Lomé, Togo",
-    date: "2023 - 2024",
-    client: "Entreprises & Porteurs de Projets",
-    shortDesc: "Séances de travail en présentiel et mentorat stratégique pour l'arbitrage des investissements technologiques critiques.",
-    impact: "100% de missions délivrées à terme sans dépassement budgétaire"
   },
   {
     id: "realisation-8",

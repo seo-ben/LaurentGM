@@ -1,0 +1,28 @@
+# ==============================================================================
+# HTACCESS - Configuration pour SPA React (Vite) & API PHP
+# Laurent G-M Manouaba | LGM Consulting
+# ==============================================================================
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 1. Ne pas intercepter les requêtes destinées à l'API PHP (/api/...)
+  RewriteRule ^api/ - [L]
+
+  # 2. Ne pas réécrire index.html
+  RewriteRule ^index\.html$ - [L]
+
+  # 3. Si le fichier ou dossier demandé existe physiquement sur le serveur, le servir directement
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+
+  # 4. Sinon, rediriger toutes les routes vers index.html pour le routing SPA React
+  RewriteRule . /index.html [L]
+</IfModule>
+
+# Protection des fichiers sensibles
+<FilesMatch "(^\.env|composer\.json|package\.json)$">
+  Order allow,deny
+  Deny from all
+</FilesMatch>

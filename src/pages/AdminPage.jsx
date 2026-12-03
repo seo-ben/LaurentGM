@@ -26,7 +26,9 @@ import {
   Filter,
   Camera,
   X,
-  CreditCard
+  CreditCard,
+  AlertTriangle,
+  DollarSign
 } from 'lucide-react';
 import {
   getStoredSlides,
@@ -35,13 +37,17 @@ import {
   getStoredRealisations,
   saveStoredRealisations,
   resetStoredRealisations,
+  getStoredPricing,
+  saveStoredPricing,
+  resetStoredPricing,
+  DEFAULT_PRICING,
   getCloudinaryConfig,
   saveCloudinaryConfig,
   uploadToCloudinary,
   DEFAULT_HERO_SLIDES
 } from '../utils/slidesStorage';
 import { getStripeConfig, saveStripeConfig, isStripeConfigured } from '../utils/stripeConfig';
-import { REALISATION_CATEGORIES } from '../data/content';
+import { REALISATION_CATEGORIES, ANNUAL_PLANS, SPOT_PLANS } from '../data/content';
 
 const CATEGORY_META = {
   ateliers: { label: 'Ateliers & Formations', bg: 'rgba(13, 148, 136, 0.1)', color: '#0d9488' },
@@ -80,10 +86,12 @@ export function AdminPage({ onNavigate }) {
   const [activeTab, setActiveTab] = useState('hero');
 
   // -------------------------------------------------------------
-  // CONFIGURATION STRIPE
+  // CONFIGURATION STRIPE & PRIX
   // -------------------------------------------------------------
   const [stripeSettings, setStripeSettings] = useState(() => getStripeConfig());
   const [copiedStripeUrl, setCopiedStripeUrl] = useState('');
+  const [pricingDraft, setPricingDraft] = useState(() => getStoredPricing());
+  const [savingPricing, setSavingPricing] = useState(false);
 
   const handleCopyStripeUrl = (text, key) => {
     if (navigator?.clipboard) {
@@ -130,6 +138,7 @@ export function AdminPage({ onNavigate }) {
   // CONFIGURATION & NOTIFICATIONS
   // -------------------------------------------------------------
   const [notification, setNotification] = useState(null);
+  const [confirmModal, setConfirmModal] = useState(null);
   const [cloudinaryConfig, setCloudinaryConfig] = useState(() => getCloudinaryConfig());
   const [showConfigModal, setShowConfigModal] = useState(false);
   const [tempCloudName, setTempCloudName] = useState(cloudinaryConfig.cloudName);
@@ -163,11 +172,17 @@ export function AdminPage({ onNavigate }) {
     const handleSlidesUpdate = () => setSlides(getStoredSlides());
     const handleRealUpdate = () => setRealisations(getStoredRealisations());
 
+    const handlePricingUpdate = (e) => {
+      if (e?.detail && typeof e.detail === 'object') setPricingDraft(e.detail);
+    };
+
     window.addEventListener('lgm_slides_updated', handleSlidesUpdate);
     window.addEventListener('lgm_realisations_updated', handleRealUpdate);
+    window.addEventListener('lgm_pricing_updated', handlePricingUpdate);
     return () => {
       window.removeEventListener('lgm_slides_updated', handleSlidesUpdate);
       window.removeEventListener('lgm_realisations_updated', handleRealUpdate);
+      window.removeEventListener('lgm_pricing_updated', handlePricingUpdate);
     };
   }, []);
 
@@ -175,6 +190,36 @@ export function AdminPage({ onNavigate }) {
   const showNotif = (type, message) => {
     setNotification({ type, message });
     setTimeout(() => setNotification(null), 5000);
+  };
+
+  const handleSavePricing = async (e) => {
+    e.preventDefault();
+    const cleaned = {};
+    for (const planId of Object.keys(DEFAULT_PRICING)) {
+      const parsed = Number(pricingDraft[planId]);
+      if (!Number.isFinite(parsed) || parsed <= 0) {
+        showNotif('error', 'Veuillez saisir un montant valide (> 0) pour chaque formule.');
+        return;
+      }
+      cleaned[planId] = Math.round(parsed);
+    }
+    setSavingPricing(true);
+    const synced = await saveStoredPricing(cleaned);
+    setSavingPricing(false);
+    showNotif(
+      'success',
+      synced
+        ? 'Tarifs mis à jour et publiés pour tous les visiteurs !'
+        : 'Tarifs enregistrés localement (synchronisation serveur en attente).'
+    );
+  };
+
+  const handleResetPricing = async () => {
+    setSavingPricing(true);
+    await resetStoredPricing();
+    setPricingDraft(DEFAULT_PRICING);
+    setSavingPricing(false);
+    showNotif('success', 'Tarifs réinitialisés aux montants par défaut.');
   };
 
   // -------------------------------------------------------------
@@ -325,10 +370,19 @@ export function AdminPage({ onNavigate }) {
       showNotif('error', 'Le slider doit conserver au minimum une photo.');
       return;
     }
-    const updated = slides.filter((s) => s.id !== id);
-    setSlides(updated);
-    saveStoredSlides(updated);
-    showNotif('success', 'Photo retirée du slider.');
+    setConfirmModal({
+      title: 'Retirer la photo du slider',
+      message: 'Voulez-vous vraiment retirer cette photographie du slider d\'accueil ?',
+      subMessage: 'Le slider Hero doit conserver au moins une photo active.',
+      confirmText: 'Retirer la photo',
+      confirmType: 'danger',
+      onConfirm: () => {
+        const updated = slides.filter((s) => s.id !== id);
+        setSlides(updated);
+        saveStoredSlides(updated);
+        showNotif('success', 'Photo retirée du slider.');
+      }
+    });
   };
 
   const handleMoveSlideUp = (index) => {
@@ -352,11 +406,18 @@ export function AdminPage({ onNavigate }) {
   };
 
   const handleResetSlides = () => {
-    if (window.confirm('Voulez-vous restaurer les 3 photos d\'origine du slider Hero ?')) {
-      const reset = resetStoredSlides();
-      setSlides(reset);
-      showNotif('success', 'Photos d\'origine du slider restaurées.');
-    }
+    setConfirmModal({
+      title: 'Restaurer le Slider Hero',
+      message: 'Voulez-vous restaurer les 3 photos d\'origine du slider Hero ?',
+      subMessage: 'Cette action réinitialisera les photographies par défaut du slider.',
+      confirmText: 'Restaurer le slider',
+      confirmType: 'warning',
+      onConfirm: () => {
+        const reset = resetStoredSlides();
+        setSlides(reset);
+        showNotif('success', 'Photos d\'origine du slider restaurées.');
+      }
+    });
   };
 
   // -------------------------------------------------------------
@@ -498,21 +559,35 @@ export function AdminPage({ onNavigate }) {
 
   // Supprimer une réalisation
   const handleDeleteRealisation = (id, title) => {
-    if (window.confirm(`Voulez-vous vraiment supprimer « ${title || 'cette réalisation'} » de la galerie ?`)) {
-      const updated = realisations.filter((r) => r.id !== id);
-      setRealisations(updated);
-      saveStoredRealisations(updated);
-      showNotif('success', 'Réalisation supprimée de la galerie.');
-    }
+    setConfirmModal({
+      title: 'Supprimer de la galerie',
+      message: `Voulez-vous vraiment supprimer « ${title || 'cette réalisation'} » de la galerie ?`,
+      subMessage: 'Cette réalisation sera immédiatement retirée de la vitrine publique.',
+      confirmText: 'Supprimer la réalisation',
+      confirmType: 'danger',
+      onConfirm: () => {
+        const updated = realisations.filter((r) => r.id !== id);
+        setRealisations(updated);
+        saveStoredRealisations(updated);
+        showNotif('success', 'Réalisation supprimée de la galerie.');
+      }
+    });
   };
 
-  // Réinitialiser la galerie aux 8 projets d'origine
+  // Réinitialiser la galerie aux projets d'origine
   const handleResetRealisations = () => {
-    if (window.confirm('Voulez-vous restaurer les 8 réalisations et photographies d\'origine ?')) {
-      const reset = resetStoredRealisations();
-      setRealisations(reset);
-      showNotif('success', 'Galerie restaurée aux 8 réalisations d\'origine !');
-    }
+    setConfirmModal({
+      title: 'Restaurer la galerie',
+      message: 'Voulez-vous restaurer les réalisations et photographies d\'origine ?',
+      subMessage: 'Cette opération rechargera les projets d\'origine dans la galerie.',
+      confirmText: 'Restaurer la galerie',
+      confirmType: 'warning',
+      onConfirm: () => {
+        const reset = resetStoredRealisations();
+        setRealisations(reset);
+        showNotif('success', 'Galerie restaurée aux réalisations d\'origine !');
+      }
+    });
   };
 
   // -------------------------------------------------------------
@@ -821,6 +896,16 @@ export function AdminPage({ onNavigate }) {
             <ImageIcon size={18} />
             <span>Galerie & Réalisations (Portfolio)</span>
             <span className="admin-tab-count">{realisations.length}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`admin-tab-item ${activeTab === 'pricing' ? 'active' : ''}`}
+            onClick={() => setActiveTab('pricing')}
+          >
+            <DollarSign size={18} />
+            <span>Prix & Formules</span>
+            <span className="admin-tab-count">{ANNUAL_PLANS.length + SPOT_PLANS.length}</span>
           </button>
 
           <button
@@ -1742,7 +1827,226 @@ export function AdminPage({ onNavigate }) {
         </main>
       )}
 
+      {/* =========================================================
+          CONTENU : ONGLET 4 - PRIX & FORMULES D'ACCOMPAGNEMENT
+         ========================================================= */}
+      {activeTab === 'pricing' && (
+        <main className="container" style={{ padding: '32px 0 60px' }}>
+          <form onSubmit={handleSavePricing} style={{ maxWidth: '920px', margin: '0 auto' }}>
+            <div className="admin-card" style={{ padding: '28px', marginBottom: '24px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
+                <div>
+                  <h2 style={{ fontSize: '1.3rem', fontWeight: 800, color: '#0f172a', marginBottom: '6px' }}>
+                    Tarifs des Accompagnements & Formules
+                  </h2>
+                  <p style={{ fontSize: '0.92rem', color: '#475569' }}>
+                    Modifiez librement les prix ci-dessous. Une fois enregistrés, ils sont immédiatement mis à jour sur tout le site et visibles par tous les visiteurs.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleResetPricing}
+                  disabled={savingPricing}
+                  className="btn-cancel"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                >
+                  <RotateCcw size={16} />
+                  <span>Réinitialiser par défaut</span>
+                </button>
+              </div>
 
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0d9488', marginBottom: '14px' }}>
+                Forfaits d'Accompagnement Annuel
+              </h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '28px' }}>
+                {ANNUAL_PLANS.map((plan) => (
+                  <div
+                    key={plan.id}
+                    style={{
+                      border: plan.recommended ? '2px solid #0d9488' : '1px solid #e2e8f0',
+                      borderRadius: '14px',
+                      padding: '18px',
+                      backgroundColor: '#f8fafc'
+                    }}
+                  >
+                    <div style={{ fontWeight: 700, fontSize: '0.98rem', color: '#0f172a', marginBottom: '4px' }}>
+                      {plan.name}
+                    </div>
+                    <div style={{ fontSize: '0.8rem', color: '#64748b', marginBottom: '12px' }}>
+                      {plan.badge} • {plan.period}
+                    </div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+                      Prix annuel ($)
+                    </label>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <input
+                        type="number"
+                        min="1"
+                        step="1"
+                        required
+                        value={pricingDraft[plan.id] ?? DEFAULT_PRICING[plan.id]}
+                        onChange={(e) =>
+                          setPricingDraft((prev) => ({ ...prev, [plan.id]: e.target.value }))
+                        }
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          borderRadius: '10px',
+                          border: '1px solid #cbd5e1',
+                          fontSize: '1.05rem',
+                          fontWeight: 700,
+                          backgroundColor: '#ffffff'
+                        }}
+                      />
+                      <span style={{ fontWeight: 700, color: '#0f172a' }}>$</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f172a', marginBottom: '14px' }}>
+                Missions Ponctuelles & Consultance
+              </h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '28px' }}>
+                {SPOT_PLANS.map((plan) => (
+                  <div
+                    key={plan.id}
+                    style={{
+                      border: plan.recommended ? '2px solid #0d9488' : '1px solid #e2e8f0',
+                      borderRadius: '14px',
+                      padding: '18px',
+                      backgroundColor: '#f8fafc'
+                    }}
+                  >
+                    <div style={{ fontWeight: 700, fontSize: '0.98rem', color: '#0f172a', marginBottom: '4px' }}>
+                      {plan.name}
+                    </div>
+                    <div style={{ fontSize: '0.8rem', color: '#64748b', marginBottom: '12px' }}>
+                      {plan.badge} • {plan.period}
+                    </div>
+                    <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+                      Tarif mission ($)
+                    </label>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <input
+                        type="number"
+                        min="1"
+                        step="1"
+                        required
+                        value={pricingDraft[plan.id] ?? DEFAULT_PRICING[plan.id]}
+                        onChange={(e) =>
+                          setPricingDraft((prev) => ({ ...prev, [plan.id]: e.target.value }))
+                        }
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          borderRadius: '10px',
+                          border: '1px solid #cbd5e1',
+                          fontSize: '1.05rem',
+                          fontWeight: 700,
+                          backgroundColor: '#ffffff'
+                        }}
+                      />
+                      <span style={{ fontWeight: 700, color: '#0f172a' }}>$</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button
+                  type="submit"
+                  disabled={savingPricing}
+                  className="admin-btn-primary"
+                  style={{ padding: '12px 24px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                >
+                  <Check size={18} />
+                  <span>{savingPricing ? 'Enregistrement...' : 'Enregistrer & Publier les Prix'}</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </main>
+      )}
+
+
+
+      {/* =========================================================
+          MODAL DE CONFIRMATION (REMPLACE ALERT/CONFIRM BRUTE JS)
+         ========================================================= */}
+      {confirmModal && (
+        <div className="modal-backdrop confirm-modal-backdrop" onClick={() => setConfirmModal(null)}>
+          <div
+            className="modal-content-card confirm-modal-card"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="confirm-modal-header">
+              <div
+                className="confirm-modal-icon-badge"
+                style={{
+                  backgroundColor: confirmModal.confirmType === 'danger' ? '#fee2e2' : '#fef3c7',
+                  color: confirmModal.confirmType === 'danger' ? '#ef4444' : '#d97706'
+                }}
+              >
+                {confirmModal.confirmType === 'danger' ? (
+                  <Trash2 size={24} />
+                ) : (
+                  <AlertTriangle size={24} />
+                )}
+              </div>
+              <div className="confirm-modal-title-wrap">
+                <h3 className="confirm-modal-title">{confirmModal.title || 'Confirmation'}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfirmModal(null)}
+                className="btn-close-modal"
+                aria-label="Fermer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="confirm-modal-body">
+              <p className="confirm-modal-message">
+                {confirmModal.message}
+              </p>
+
+              {confirmModal.subMessage && (
+                <div className="confirm-modal-subbox">
+                  <AlertCircle size={16} className="confirm-modal-subicon" />
+                  <span>{confirmModal.subMessage}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="confirm-modal-actions">
+              <button
+                type="button"
+                onClick={() => setConfirmModal(null)}
+                className="btn-cancel"
+              >
+                {confirmModal.cancelText || 'Annuler'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const action = confirmModal.onConfirm;
+                  setConfirmModal(null);
+                  if (typeof action === 'function') {
+                    action();
+                  }
+                }}
+                className={confirmModal.confirmType === 'danger' ? 'btn-confirm-danger' : 'admin-btn-primary'}
+              >
+                {confirmModal.confirmText || 'Confirmer'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* =========================================================
           MODAL 2 : CONFIGURATION CLOUDINARY
@@ -2875,6 +3179,111 @@ export function AdminPage({ onNavigate }) {
         .btn-cancel:hover {
           background-color: #f8fafc;
           color: #0f172a;
+        }
+
+        /* Confirmation Modal */
+        .confirm-modal-backdrop {
+          animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .confirm-modal-card {
+          max-width: 480px;
+          border-radius: 24px;
+          padding: 26px 28px;
+          box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
+          animation: modalPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+          border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+        @keyframes modalFadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes modalPopIn {
+          from { opacity: 0; transform: scale(0.95) translateY(8px); }
+          to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .confirm-modal-header {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          margin-bottom: 16px;
+          position: relative;
+        }
+        .confirm-modal-icon-badge {
+          width: 48px;
+          height: 48px;
+          border-radius: 14px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+        }
+        .confirm-modal-title-wrap {
+          flex: 1;
+        }
+        .confirm-modal-title {
+          font-size: 1.18rem;
+          font-weight: 800;
+          color: #0f172a;
+          margin: 0;
+          line-height: 1.3;
+          letter-spacing: -0.01em;
+        }
+        .confirm-modal-body {
+          margin-bottom: 24px;
+        }
+        .confirm-modal-message {
+          font-size: 0.95rem;
+          color: #334155;
+          line-height: 1.55;
+          margin: 0 0 14px;
+        }
+        .confirm-modal-subbox {
+          display: flex;
+          align-items: flex-start;
+          gap: 10px;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 12px;
+          padding: 12px 14px;
+          font-size: 0.84rem;
+          color: #64748b;
+          line-height: 1.45;
+        }
+        .confirm-modal-subicon {
+          flex-shrink: 0;
+          margin-top: 2px;
+          color: #94a3b8;
+        }
+        .confirm-modal-actions {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 12px;
+        }
+        .btn-confirm-danger {
+          background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+          color: #ffffff;
+          border: none;
+          font-weight: 700;
+          font-size: 0.92rem;
+          border-radius: 9999px;
+          padding: 10px 22px;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+        }
+        .btn-confirm-danger:hover {
+          background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+          transform: translateY(-1px);
+          box-shadow: 0 6px 18px rgba(220, 38, 38, 0.45);
+        }
+        .btn-confirm-danger:active {
+          transform: translateY(0);
         }
 
         /* Toasts */

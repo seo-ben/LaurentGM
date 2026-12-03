@@ -6,7 +6,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
 
 export function Footer({ onNavigate, onOpenBooking }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const currentYear = new Date().getFullYear();
 
   const handleNav = (page) => {
@@ -109,7 +109,7 @@ export function Footer({ onNavigate, onOpenBooking }) {
           {/* Coordinates */}
           <div>
             <h4 style={{ fontSize: '1rem', fontWeight: '800', color: '#ffffff', marginBottom: '16px' }}>
-              Coordonnées Officielles
+              {lang === 'en' ? 'Official Contact Info' : lang === 'pt' ? 'Informações de Contato' : 'Coordonnées Officielles'}
             </h4>
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '0.86rem' }}>
               <li style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#cbd5e1' }}>
@@ -132,7 +132,7 @@ export function Footer({ onNavigate, onOpenBooking }) {
           {/* Rendez-vous WhatsApp & Socials */}
           <div className="footer-col-contact">
             <h4 style={{ fontSize: '1rem', fontWeight: '800', color: '#ffffff', marginBottom: '16px' }}>
-              Prise de Contact
+              {t('footer.contactTitle') || (lang === 'en' ? 'Get in Touch' : lang === 'pt' ? 'Fale Conosco' : 'Prise de Contact')}
             </h4>
             <button
               onClick={() => handleNav('contact')}
@@ -140,7 +140,7 @@ export function Footer({ onNavigate, onOpenBooking }) {
               style={{ marginBottom: '12px' }}
             >
               <Calendar size={16} />
-              <span>Prendre Rendez-vous</span>
+              <span>{t('hero.ctaBooking') || (lang === 'en' ? 'Book an Appointment' : lang === 'pt' ? 'Agendar Reunião' : 'Prendre Rendez-vous')}</span>
             </button>
 
           

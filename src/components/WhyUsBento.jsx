@@ -129,6 +129,9 @@ function EditorialStoryRow({
         style={{
           borderRadius: '24px',
           overflow: 'hidden',
+          width: 'fit-content',
+          maxWidth: '100%',
+          margin: '0 auto',
           boxShadow: tilt.isHovered
             ? '0 32px 70px -15px rgba(13, 148, 136, 0.28), 0 16px 36px -10px rgba(15, 23, 42, 0.18)'
             : '0 24px 50px -15px rgba(15, 23, 42, 0.16)',
@@ -149,10 +152,11 @@ function EditorialStoryRow({
           src={story.image}
           alt={story.alt}
           style={{
-            width: '100%',
-            height: '100%',
-            maxHeight: '440px',
-            objectFit: 'cover',
+            width: 'auto',
+            maxWidth: '100%',
+            height: 'auto',
+            maxHeight: '580px',
+            objectFit: 'contain',
             display: 'block',
             transform: tilt.isHovered ? 'scale(1.045)' : 'scale(1)',
             transition: 'transform 0.65s cubic-bezier(0.16, 1, 0.3, 1)'
@@ -331,7 +335,7 @@ function EditorialStoryRow({
         gridTemplateColumns: isReverse ? '0.95fr 1.05fr' : '1.05fr 0.95fr',
         gap: '56px',
         alignItems: 'center',
-        marginBottom: story.isLast ? '80px' : '90px',
+        marginBottom: story.isLast ? '0px' : '90px',
         position: 'relative',
         overflow: 'hidden',
         maxWidth: '100%'
@@ -356,7 +360,7 @@ const STORIES_BY_LANG = {
   fr: [
     {
       id: 1,
-      image: '/assets/tech-prospective.jpg',
+      image: '/assets/veille-prospective-scientifique.jpg',
       alt: 'Prospective technologique et veille algorithmique',
       title: 'Veille technologique permanente & prospective scientifique',
       badge: {
@@ -376,7 +380,7 @@ const STORIES_BY_LANG = {
     },
     {
       id: 2,
-      image: '/assets/strategic-audit.jpg',
+      image: '/assets/audit-budgets-technologiques.jpg',
       alt: 'Audit stratégique et optimisation financière',
       title: 'Audit sans complaisance & rationalisation des budgets technologiques',
       badge: {
@@ -396,7 +400,7 @@ const STORIES_BY_LANG = {
     },
     {
       id: 3,
-      image: '/assets/workshop-meeting.jpg',
+      image: '/assets/suivi-integral-operationnel.jpg',
       alt: 'Accompagnement terrain et travail collaboratif',
       title: "Suivi intégral : de l'élaboration à la réalisation opérationnelle",
       badge: {
@@ -416,7 +420,7 @@ const STORIES_BY_LANG = {
     },
     {
       id: 4,
-      image: '/assets/eustress-team.jpg',
+      image: '/assets/eustress-changement-equipe.jpg',
       alt: "Adhésion d'équipe et eustress positif",
       title: "L’Eustress face au changement : convertir l'anxiété en énergie motrice",
       badge: {
@@ -441,7 +445,7 @@ const STORIES_BY_LANG = {
   en: [
     {
       id: 1,
-      image: '/assets/tech-prospective.jpg',
+      image: '/assets/veille-prospective-scientifique.jpg',
       alt: 'Technological foresight and algorithmic intelligence',
       title: 'Continuous Tech Intelligence & Scientific Foresight',
       badge: {
@@ -461,7 +465,7 @@ const STORIES_BY_LANG = {
     },
     {
       id: 2,
-      image: '/assets/strategic-audit.jpg',
+      image: '/assets/audit-budgets-technologiques.jpg',
       alt: 'Strategic audit and financial rationalization',
       title: 'Uncompromising Audit & Technology Budget Rationalization',
       badge: {
@@ -481,7 +485,7 @@ const STORIES_BY_LANG = {
     },
     {
       id: 3,
-      image: '/assets/workshop-meeting.jpg',
+      image: '/assets/suivi-integral-operationnel.jpg',
       alt: 'Hands-on field engagement and executive workshops',
       title: 'End-to-End Execution: From Strategic Concept to Field Reality',
       badge: {
@@ -501,7 +505,7 @@ const STORIES_BY_LANG = {
     },
     {
       id: 4,
-      image: '/assets/eustress-team.jpg',
+      image: '/assets/eustress-changement-equipe.jpg',
       alt: 'Team buy-in and organizational eustress',
       title: 'Managing Eustress: Turning Fear of Change into High Performance',
       badge: {
@@ -526,7 +530,7 @@ const STORIES_BY_LANG = {
   pt: [
     {
       id: 1,
-      image: '/assets/tech-prospective.jpg',
+      image: '/assets/veille-prospective-scientifique.jpg',
       alt: 'Tendências tecnológicas e inteligência algorítmica',
       title: 'Monitoramento Contínuo & Tendências Científicas',
       badge: {
@@ -546,7 +550,7 @@ const STORIES_BY_LANG = {
     },
     {
       id: 2,
-      image: '/assets/strategic-audit.jpg',
+      image: '/assets/audit-budgets-technologiques.jpg',
       alt: 'Auditoria estratégica e racionalização de custos',
       title: 'Auditoria Imparcial & Otimização de Custos de TI',
       badge: {
@@ -566,7 +570,7 @@ const STORIES_BY_LANG = {
     },
     {
       id: 3,
-      image: '/assets/workshop-meeting.jpg',
+      image: '/assets/suivi-integral-operationnel.jpg',
       alt: 'Acompanhamento prático e oficinas de trabalho',
       title: 'Acompanhamento Integral: Do Planejamento à Execução Real',
       badge: {
@@ -586,7 +590,7 @@ const STORIES_BY_LANG = {
     },
     {
       id: 4,
-      image: '/assets/eustress-team.jpg',
+      image: '/assets/eustress-changement-equipe.jpg',
       alt: 'Engajamento de equipe e eustress positivo',
       title: 'Eustress na Transformação: Converter Ansiedade em Energia Construtiva',
       badge: {
@@ -653,7 +657,7 @@ export function WhyUsBento({ onNavigate }) {
       id="pourquoi-le-cabinet"
       className="why-us-bento-section"
       style={{
-        padding: '100px 0 110px',
+        padding: '100px 0 48px',
         position: 'relative',
         overflow: 'hidden'
       }}
@@ -748,72 +752,6 @@ export function WhyUsBento({ onNavigate }) {
           />
         ))}
 
-        {/* =========================================================================
-            PASSERELLE STRATÉGIQUE (Services & Tarifs) - ZÉRO CARTE E-COMMERCE
-            ========================================================================= */}
-        <div
-          style={{
-            borderTop: '1px solid var(--border-subtle)',
-            paddingTop: '48px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '24px'
-          }}
-        >
-          <div>
-            <h3
-              style={{
-                fontFamily: 'var(--font-heading)',
-                fontSize: '1.45rem',
-                fontWeight: '900',
-                color: '#0f172a',
-                marginBottom: '8px',
-                letterSpacing: '-0.02em'
-              }}
-            >
-              Prêt à explorer les solutions adaptées à votre structure ?
-            </h3>
-            <p
-              style={{
-                fontSize: '0.98rem',
-                color: '#64748b',
-                margin: 0
-              }}
-            >
-              Consultez le catalogue détaillé des 12 services ou accédez à nos grilles tarifaires 100% transparentes.
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-            <button
-              onClick={() => {
-                onNavigate('services');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="btn btn-primary"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                boxShadow: '0 6px 20px rgba(13, 148, 136, 0.28)'
-              }}
-            >
-              <span>Catalogue des 12 Services</span>
-              <ArrowRight size={16} />
-            </button>
-            <button
-              onClick={() => {
-                onNavigate('pricing');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="btn btn-outline"
-            >
-              <span>Grille des Tarifs</span>
-            </button>
-          </div>
-        </div>
       </div>
 
       <style>{`
@@ -830,7 +768,7 @@ export function WhyUsBento({ onNavigate }) {
           }
 
           .editorial-media-card img {
-            max-height: 320px !important;
+            max-height: 460px !important;
           }
 
           .editorial-media-wrapper,

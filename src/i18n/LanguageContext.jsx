@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { TRANSLATIONS } from './translations';
+import { getStoredPricing } from '../utils/slidesStorage';
 import {
   SERVICES_DATA,
   PILLARS_DATA,
@@ -22,6 +23,35 @@ export const AVAILABLE_LANGUAGES = [
 
 const LanguageContext = createContext(null);
 
+function formatPlanPrice(amount, lang) {
+  const num = Number(amount);
+  if (!Number.isFinite(num) || num <= 0) return null;
+  if (lang === 'fr') {
+    return `${Math.round(num).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} $`;
+  }
+  return `$${Math.round(num).toLocaleString('en-US')}`;
+}
+
+function applyPricingOverrides(plans, pricingMap, lang) {
+  if (!Array.isArray(plans)) return [];
+  return plans.map((plan) => {
+    const customAmount = pricingMap?.[plan.id];
+    const formatted = formatPlanPrice(customAmount, lang);
+    if (!formatted || formatted === plan.price) return plan;
+
+    const oldPrice = plan.price;
+    const replacePrice = (text) =>
+      typeof text === 'string' && oldPrice ? text.split(oldPrice).join(formatted) : text;
+
+    return {
+      ...plan,
+      price: formatted,
+      ctaText: replacePrice(plan.ctaText),
+      whatsappPayload: replacePrice(plan.whatsappPayload),
+    };
+  });
+}
+
 export function LanguageProvider({ children }) {
   const [lang, setLangState] = useState(() => {
     if (typeof window === 'undefined') return 'fr';
@@ -35,9 +65,16 @@ export function LanguageProvider({ children }) {
     return 'fr';
   });
 
+  const [hasSelectedLang, setHasSelectedLang] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    const saved = localStorage.getItem('lgm_lang');
+    return Boolean(saved && ['fr', 'en', 'pt'].includes(saved));
+  });
+
   const setLang = (newLang) => {
     if (!['fr', 'en', 'pt'].includes(newLang)) return;
     setLangState(newLang);
+    setHasSelectedLang(true);
     try {
       localStorage.setItem('lgm_lang', newLang);
       document.documentElement.lang = newLang === 'pt' ? 'pt-BR' : newLang;
@@ -51,6 +88,20 @@ export function LanguageProvider({ children }) {
       document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
     }
   }, [lang]);
+
+  const [pricingOverrides, setPricingOverrides] = useState(() => getStoredPricing());
+
+  useEffect(() => {
+    const handlePricingUpdate = (e) => {
+      if (e?.detail && typeof e.detail === 'object') {
+        setPricingOverrides(e.detail);
+      } else {
+        setPricingOverrides(getStoredPricing());
+      }
+    };
+    window.addEventListener('lgm_pricing_updated', handlePricingUpdate);
+    return () => window.removeEventListener('lgm_pricing_updated', handlePricingUpdate);
+  }, []);
 
   // Fonction de traduction simple par clé 'section.cle' ou 'cle'
   const t = useMemo(() => {
@@ -83,8 +134,8 @@ export function LanguageProvider({ children }) {
   const localizedData = useMemo(() => ({
     services: SERVICES_DATA[lang] || SERVICES_DATA.fr,
     pillars: PILLARS_DATA[lang] || PILLARS_DATA.fr,
-    annualPlans: ANNUAL_PLANS_DATA[lang] || ANNUAL_PLANS_DATA.fr,
-    spotPlans: SPOT_PLANS_DATA[lang] || SPOT_PLANS_DATA.fr,
+    annualPlans: applyPricingOverrides(ANNUAL_PLANS_DATA[lang] || ANNUAL_PLANS_DATA.fr, pricingOverrides, lang),
+    spotPlans: applyPricingOverrides(SPOT_PLANS_DATA[lang] || SPOT_PLANS_DATA.fr, pricingOverrides, lang),
     articles: ARTICLES_DATA[lang] || ARTICLES_DATA.fr,
     faq: FAQ_DATA[lang] || FAQ_DATA.fr,
     realisations: REALISATIONS_DATA[lang] || REALISATIONS_DATA.fr,
@@ -92,15 +143,16 @@ export function LanguageProvider({ children }) {
     metrics: METRICS_DATA[lang] || METRICS_DATA.fr,
     sectors: SECTORS_DATA[lang] || SECTORS_DATA.fr,
     pageSeo: PAGE_SEO_DATA[lang] || PAGE_SEO_DATA.fr
-  }), [lang]);
+  }), [lang, pricingOverrides]);
 
   const value = useMemo(() => ({
     lang,
     setLang,
+    hasSelectedLang,
     t,
     languages: AVAILABLE_LANGUAGES,
     ...localizedData
-  }), [lang, t, localizedData]);
+  }), [lang, hasSelectedLang, t, localizedData]);
 
   return (
     <LanguageContext.Provider value={value}>

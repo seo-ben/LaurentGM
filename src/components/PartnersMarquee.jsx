@@ -1,6 +1,14 @@
 import React from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export function PartnersMarquee() {
+  const { lang } = useLanguage();
+
+  const titleText = {
+    fr: "Écosystèmes, Plateformes Cloud & Standards Technologiques Intégrés",
+    en: "Integrated Ecosystems, Cloud Platforms & Technology Standards",
+    pt: "Ecossistemas, Plataformas em Nuvem e Padrões Tecnológicos Integrados"
+  }[lang] || "Écosystèmes, Plateformes Cloud & Standards Technologiques Intégrés";
   const partners = [
     { 
       name: 'Google Cloud & AI', 
@@ -61,7 +69,7 @@ export function PartnersMarquee() {
               color: 'var(--text-muted)'
             }}
           >
-            Écosystèmes, Plateformes Cloud & Standards Technologiques Intégrés
+            {titleText}
           </p>
         </div>
 

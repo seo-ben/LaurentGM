@@ -6,6 +6,7 @@ import { WhatsAppBookingModal } from './components/WhatsAppBookingModal';
 import { PaymentSuccessModal } from './components/PaymentSuccessModal';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { ScrollToTop } from './components/ScrollToTop';
+import { LanguageWelcomeOverlay } from './components/LanguageWelcomeOverlay';
 
 import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
@@ -17,9 +18,35 @@ import { ContactPage } from './pages/ContactPage';
 import { AdminPage } from './pages/AdminPage';
 
 import { useLanguage } from './i18n/LanguageContext';
+import { syncRemoteData } from './utils/slidesStorage';
 
 export default function App() {
   const { pageSeo, lang } = useLanguage();
+
+  // Synchronisation continue et multi-navigateurs des données avec le serveur
+  useEffect(() => {
+    // 1. Synchronisation immédiate à l'ouverture
+    syncRemoteData();
+
+    // 2. Synchronisation quand l'utilisateur revient sur l'onglet ou change de fenêtre
+    const handleFocus = () => syncRemoteData();
+    const handleVisibilityChange = () => {
+      if (!document.hidden) syncRemoteData();
+    };
+
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // 3. Polling régulier en arrière-plan (toutes les 5 secondes)
+    const interval = setInterval(syncRemoteData, 5000);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      clearInterval(interval);
+    };
+  }, []);
+
   const [currentPage, setCurrentPage] = useState(() => {
     if (typeof window !== 'undefined' && window.location.hash) {
       const hash = window.location.hash.replace('#', '').toLowerCase();
@@ -186,6 +213,9 @@ export default function App() {
 
       {/* Floating Scroll to Top Button */}
       <ScrollToTop />
+
+      {/* Écran transparent de sélection de langue à la première visite */}
+      <LanguageWelcomeOverlay currentPage={currentPage} />
     </div>
   );
 }

@@ -3,8 +3,110 @@ import { Tag, Check, Star, ShieldCheck, MessageSquare, Info, Clock, ArrowRight }
 import { useLanguage } from '../i18n/LanguageContext';
 
 export function PricingSection({ onOpenBooking }) {
-  const { annualPlans, spotPlans, t } = useLanguage();
+  const { annualPlans, spotPlans, t, lang } = useLanguage();
   const [billingTab, setBillingTab] = useState('annual'); // 'annual' or 'spot'
+
+  const rulesData = {
+    fr: {
+      title: "Les 5 règles d'or pour bien choisir votre consultant (Conseils du Cabinet)",
+      rules: [
+        {
+          num: "1. Expertise transversale :",
+          text: "Privilégiez un profil qui maîtrise aussi les domaines voisins (électricité, data, organisation), évitant d’embaucher 3 prestataires distincts."
+        },
+        {
+          num: "2. Pluralité d'approches :",
+          text: "Un bon consultant propose plusieurs scénarios de résolution, pour ne pas répéter une méthode déjà tentée sans succès."
+        },
+        {
+          num: "3. Preuves concrètes vs CV :",
+          text: "Les cas réels et les témoignages de terrain valent infiniment mieux qu’un diplôme théorique sans application."
+        },
+        {
+          num: "4. Disponibilité exclusive :",
+          text: "Vérifiez la charge de travail réelle du consultant pour garantir son immersion pleine sur votre dossier."
+        },
+        {
+          num: "5. Clarté des honoraires (TJM) :",
+          text: "Ce qui compte est la valeur nette dégagée pour le prix payé. Tout doit être cadré avant de signer."
+        }
+      ]
+    },
+    en: {
+      title: "5 Golden Rules for Choosing the Right Advisor (Cabinet Advisory)",
+      rules: [
+        {
+          num: "1. Cross-Disciplinary Expertise:",
+          text: "Favor a profile with mastery over adjacent fields (cloud, data, organization), avoiding hiring multiple fragmented contractors."
+        },
+        {
+          num: "2. Plurality of Approaches:",
+          text: "A solid advisor structures multiple resolution scenarios, avoiding repeating paths already tried unsuccessfully."
+        },
+        {
+          num: "3. Tangible Outcomes vs. Theory:",
+          text: "Verifiable field case studies and proven client outcomes carry far greater weight than theoretical slide decks."
+        },
+        {
+          num: "4. Dedicated Availability:",
+          text: "Verify the advisor's actual bandwidth to ensure complete immersion on your strategic mandate."
+        },
+        {
+          num: "5. Transparent Fee Structures:",
+          text: "What matters is net enterprise value delivered for the fee paid. Everything must be contractualized upfront."
+        }
+      ]
+    },
+    pt: {
+      title: "As 5 regras de ouro para escolher a consultoria certa (Recomendações do Gabinete)",
+      rules: [
+        {
+          num: "1. Expertise Transversal:",
+          text: "Priorize um perfil que domine disciplinas correlatas (nuvem, dados, organização), evitando contratar múltiplos prestadores dispersos."
+        },
+        {
+          num: "2. Diversidade de Abordagens:",
+          text: "Bons consultores propõem diferentes caminhos de solução, para não repetir métodos já tentados sem êxito."
+        },
+        {
+          num: "3. Resultados Reais vs. Teoria:",
+          text: "Casos práticos e histórico de campo comprovado têm muito mais valor do que diplomas sem aplicação real."
+        },
+        {
+          num: "4. Disponibilidade Dedicada:",
+          text: "Avalie a dedicação real da equipe sênior para garantir foco total no seu projeto estratégico."
+        },
+        {
+          num: "5. Clareza nos Honorários:",
+          text: "O que importa é o valor líquido gerado pelo investimento realizado. Tudo deve ser formalizado previamente."
+        }
+      ]
+    }
+  }[lang] || {
+    title: "Les 5 règles d'or pour bien choisir votre consultant (Conseils du Cabinet)",
+    rules: [
+      {
+        num: "1. Expertise transversale :",
+        text: "Privilégiez un profil qui maîtrise aussi les domaines voisins (électricité, data, organisation), évitant d’embaucher 3 prestataires distincts."
+      },
+      {
+        num: "2. Pluralité d'approches :",
+        text: "Un bon consultant propose plusieurs scénarios de résolution, pour ne pas répéter une méthode déjà tentée sans succès."
+      },
+      {
+        num: "3. Preuves concrètes vs CV :",
+        text: "Les cas réels et les témoignages de terrain valent infiniment mieux qu’un diplôme théorique sans application."
+      },
+      {
+        num: "4. Disponibilité exclusive :",
+        text: "Vérifiez la charge de travail réelle du consultant pour garantir son immersion pleine sur votre dossier."
+      },
+      {
+        num: "5. Clarté des honoraires (TJM) :",
+        text: "Ce qui compte est la valeur nette dégagée pour le prix payé. Tout doit être cadré avant de signer."
+      }
+    ]
+  };
 
   return (
     <section id="tarifs" style={{ padding: '90px 0', position: 'relative' }}>
@@ -134,10 +236,18 @@ export function PricingSection({ onOpenBooking }) {
                     {plan.recommended ? (
                       <>
                         <Star size={14} fill="var(--color-brand-primary)" color="var(--color-brand-primary)" />
-                        <span>Formule la plus sollicitée {plan.badge ? `(${plan.badge})` : ''}</span>
+                        <span>
+                          {lang === 'en'
+                            ? `Most requested package ${plan.badge ? `(${plan.badge})` : ''}`
+                            : lang === 'pt'
+                            ? `Fórmula mais solicitada ${plan.badge ? `(${plan.badge})` : ''}`
+                            : `Formule la plus sollicitée ${plan.badge ? `(${plan.badge})` : ''}`}
+                        </span>
                       </>
                     ) : (
-                      <span>{plan.badge || 'Formule Entrepreneuriale'}</span>
+                      <span>
+                        {plan.badge || (lang === 'en' ? 'Entrepreneurial Package' : lang === 'pt' ? 'Pacote Empreendedor' : 'Formule Entrepreneuriale')}
+                      </span>
                     )}
                   </div>
 
@@ -175,7 +285,7 @@ export function PricingSection({ onOpenBooking }) {
                   {/* Features List */}
                   <div style={{ marginBottom: '28px' }}>
                     <div style={{ fontSize: '0.8rem', fontWeight: '700', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '12px' }}>
-                      Ce qui est inclus :
+                      {lang === 'en' ? "What's included:" : lang === 'pt' ? 'O que está incluído:' : 'Ce qui est inclus :'}
                     </div>
                     <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                       {plan.features.map((feat) => (
@@ -207,7 +317,11 @@ export function PricingSection({ onOpenBooking }) {
                     <span>{plan.ctaText}</span>
                   </button>
                   <p style={{ textAlign: 'center', fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '8px' }}>
-                    Prise de rendez-vous & consultation payantes • Stripe
+                    {lang === 'en'
+                      ? 'Paid strategic consultation • Stripe'
+                      : lang === 'pt'
+                      ? 'Consultoria estratégica remunerada • Stripe'
+                      : 'Prise de rendez-vous & consultation payantes • Stripe'}
                   </p>
                 </div>
               </div>
@@ -227,7 +341,7 @@ export function PricingSection({ onOpenBooking }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
             <Info size={20} color="var(--color-brand-primary)" />
             <h4 style={{ fontSize: '1.2rem', fontWeight: '700', color: 'var(--text-primary)' }}>
-              Les 5 règles d'or pour bien choisir votre consultant (Conseils du Cabinet)
+              {rulesData.title}
             </h4>
           </div>
 
@@ -240,36 +354,14 @@ export function PricingSection({ onOpenBooking }) {
               color: 'var(--text-secondary)'
             }}
           >
-            <div>
-              <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px' }}>
-                1. Expertise transversale :
-              </strong>
-              Privilégiez un profil qui maîtrise aussi les domaines voisins (électricité, data, organisation), évitant d’embaucher 3 prestataires distincts.
-            </div>
-            <div>
-              <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px' }}>
-                2. Pluralité d'approches :
-              </strong>
-              Un bon consultant propose plusieurs scénarios de résolution, pour ne pas répéter une méthode déjà tentée sans succès.
-            </div>
-            <div>
-              <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px' }}>
-                3. Preuves concrètes vs CV :
-              </strong>
-              Les cas réels et les témoignages de terrain valent infiniment mieux qu’un diplôme théorique sans application.
-            </div>
-            <div>
-              <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px' }}>
-                4. Disponibilité exclusive :
-              </strong>
-              Vérifiez la charge de travail réelle du consultant pour garantir son immersion pleine sur votre dossier.
-            </div>
-            <div>
-              <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px' }}>
-                5. Clarté des honoraires (TJM) :
-              </strong>
-              Ce qui compte est la valeur nette dégagée pour le prix payé. Tout doit être cadré avant de signer.
-            </div>
+            {rulesData.rules.map((rule, idx) => (
+              <div key={idx}>
+                <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '4px' }}>
+                  {rule.num}
+                </strong>
+                {rule.text}
+              </div>
+            ))}
           </div>
         </div>
       </div>

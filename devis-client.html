@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Devis N° DEV-2026-LGM01 — Conception Application Web laurentmanouaba.pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-light: #f0fdfa;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --bg-light: #f8fafc;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-heading: 'Space Grotesk', system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: #f1f5f9;
+      color: var(--text-dark);
+      line-height: 1.5;
+      padding: 30px 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Control Bar (Non-printed) */
+    .action-bar {
+      max-width: 900px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #ffffff;
+      padding: 14px 20px;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border-color);
+    }
+
+    .action-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .action-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-dark);
+    }
+
+    .action-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background-color: #ecfdf5;
+      color: #059669;
+    }
+
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      font-family: var(--font-body);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.4);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    /* Main Invoice Document */
+    .invoice-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 10px 35px -5px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border-color);
+      padding: 45px 50px;
+      position: relative;
+    }
+
+    /* Top decorative gradient bar */
+    .top-accent-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #0d9488, #10b981, #06b6d4);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+    }
+
+    /* Header */
+    .invoice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 25px;
+      border-bottom: 1.5px solid var(--border-color);
+      margin-bottom: 30px;
+    }
+
+    .brand-logo-text {
+      font-family: var(--font-heading);
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #0d9488;
+      display: inline-block;
+    }
+
+    .brand-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    .invoice-meta {
+      text-align: right;
+    }
+
+    .invoice-badge-title {
+      font-family: var(--font-heading);
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .invoice-number {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-top: 6px;
+    }
+
+    .invoice-dates {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    /* Parties Section (Emetteur & Client) */
+    .parties-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-bottom: 35px;
+    }
+
+    .party-card {
+      background: var(--bg-light);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .party-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .party-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .party-details {
+      font-size: 0.84rem;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    /* Project Banner */
+    .project-banner {
+      background: linear-gradient(135deg, #042f2e, #134e4a);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .project-banner-title {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .project-banner-desc {
+      font-size: 0.83rem;
+      color: #99f6e4;
+      margin-top: 3px;
+    }
+
+    .project-banner-tag {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    /* Prestations Table */
+    .table-container {
+      margin-bottom: 30px;
+      overflow-x: auto;
+    }
+
+    table.items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    table.items-table th {
+      background-color: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      padding: 12px 14px;
+      text-align: left;
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    table.items-table th.text-right,
+    table.items-table td.text-right {
+      text-align: right;
+    }
+
+    table.items-table th.text-center,
+    table.items-table td.text-center {
+      text-align: center;
+    }
+
+    table.items-table td {
+      padding: 14px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+      color: #1e293b;
+    }
+
+    table.items-table tr:hover td {
+      background-color: #fafbfc;
+    }
+
+    .item-title {
+      font-weight: 700;
+      color: var(--text-dark);
+      font-size: 0.92rem;
+      margin-bottom: 3px;
+    }
+
+    .item-desc {
+      font-size: 0.8rem;
+      color: #64748b;
+      line-height: 1.45;
+    }
+
+    .item-features {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .item-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background-color: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      font-weight: 500;
+    }
+
+    /* Totals Block */
+    .totals-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 25px;
+      margin-bottom: 35px;
+      align-items: start;
+    }
+
+    .payment-terms-box {
+      background: var(--bg-light);
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .payment-terms-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .payment-terms-list {
+      font-size: 0.82rem;
+      color: #475569;
+      line-height: 1.55;
+      padding-left: 18px;
+      margin: 0;
+    }
+
+    .totals-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      font-size: 0.88rem;
+      color: #475569;
+    }
+
+    .total-row.border-top {
+      border-top: 1px solid var(--border-color);
+      margin-top: 6px;
+      padding-top: 12px;
+    }
+
+    .total-row.grand-total {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      border-top: 2px solid var(--primary);
+      margin-top: 8px;
+      padding-top: 12px;
+    }
+
+    .total-row.split-payment {
+      font-size: 0.84rem;
+      color: #0f766e;
+      font-weight: 600;
+      background: var(--primary-light);
+      margin: 6px -12px 0 -12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    /* Included Specifications & Technologies */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 35px;
+    }
+
+    .spec-card {
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px;
+      background: #fafbfc;
+    }
+
+    .spec-card-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .spec-card-desc {
+      font-size: 0.76rem;
+      color: #64748b;
+      line-height: 1.4;
+    }
+
+    /* Conditions & Garanties */
+    .terms-section {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 35px;
+      border: 1px solid var(--border-color);
+    }
+
+    .terms-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .terms-text {
+      font-size: 0.78rem;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    /* Signatures Section */
+    .signatures-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      padding-top: 10px;
+    }
+
+    .signature-box {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 16px 20px;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .signature-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .signature-mention {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      font-style: italic;
+      margin-top: 4px;
+    }
+
+    .signature-line {
+      border-bottom: 1px solid #94a3b8;
+      height: 40px;
+      margin-top: 15px;
+    }
+
+    .signature-footer {
+      font-size: 0.74rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    /* Footer Note */
+    .invoice-footer-note {
+      text-align: center;
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-top: 35px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* Print styles */
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+        color: #000000;
+      }
+
+      .action-bar {
+        display: none !important;
+      }
+
+      .invoice-wrapper {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        max-width: 100%;
+        border-radius: 0;
+      }
+
+      .top-accent-bar {
+        height: 4px;
+      }
+
+      .party-card,
+      .spec-card,
+      .payment-terms-box,
+      .terms-section,
+      table.items-table th {
+        background-color: #f8fafc !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .project-banner {
+        background: #042f2e !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .signature-box {
+        border-color: #94a3b8 !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .invoice-wrapper {
+        padding: 25px 20px;
+      }
+
+      .parties-grid,
+      .totals-layout,
+      .specs-grid,
+      .signatures-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .invoice-header {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .invoice-meta {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barre d'outils supérieure (Masquée à l'impression) -->
+  <div class="action-bar">
+    <div class="action-bar-left">
+      <span class="action-title">Devis Client Officiel</span>
+      <span class="action-badge">● Total : 120 000 FCFA</span>
+      <span style="font-size: 0.8rem; color: #64748b;">(Application Web laurentmanouaba.pro)</span>
+    </div>
+
+    <div class="action-buttons">
+      <button onclick="window.print()" class="btn btn-primary" title="Imprimer ou enregistrer au format PDF">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        Imprimer / Exporter en PDF
+      </button>
+
+      <a href="/" class="btn btn-secondary">
+        ← Retour au site
+      </a>
+    </div>
+  </div>
+
+  <!-- Document Devis Principal -->
+  <div class="invoice-wrapper">
+    <div class="top-accent-bar"></div>
+
+    <!-- En-tête -->
+    <header class="invoice-header">
+      <div>
+        <div class="brand-logo-text">
+          TAB TECH
+          <span class="brand-logo-dot"></span>
+        </div>
+        <div class="brand-subtitle">
+          Ingénierie Logicielle, Conception Web & Solutions Numériques
+        </div>
+        <div style="font-size: 0.82rem; color: #475569; margin-top: 6px;">
+          Lomé, Togo • Prestations de Développement & Conseil Informatique
+        </div>
+      </div>
+
+      <div class="invoice-meta">
+        <div class="invoice-badge-title">DEVIS</div>
+        <div class="invoice-number">Réf : DEV-2026-LGM01</div>
+        <div class="invoice-dates">
+          <strong>Date d'émission :</strong> 27 Octobre 2026<br />
+          <strong>Validité de l'offre :</strong> 30 jours (jusqu'au 26/11/2026)
+        </div>
+      </div>
+    </header>
+
+    <!-- Informations Prestataire et Client -->
+    <section class="parties-grid">
+      <!-- Émetteur -->
+      <div class="party-card">
+        <div class="party-label">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          Prestataire / Développeur
+        </div>
+        <div class="party-name">TAB TECH</div>
+        <div class="party-details">
+          Conception & Développement Web Avancé<br />
+          Lomé — République Togolaise<br />
+          Spécialité : Applications Web Modernes, SPA, API & CMS
+        </div>
+      </div>
+
+      <!-- Destinataire -->
+      <div class="party-card">
+        <div class="party-label">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+          Client / Donneur d'Ordre
+        </div>
+        <div class="party-name">M. Laurent G-M MANOUABA</div>
+        <div class="party-details">
+          <strong>Cabinet :</strong> LGM Consulting & Innovations<br />
+          <strong>Adresse :</strong> Agoé-Zongo, Lomé (Togo) — BP 19BP439<br />
+          <strong>Téléphone :</strong> +228 90 44 55 71 / +228 98 19 17 70<br />
+          <strong>E-mail :</strong> Contact@laurentmanouaba.pro
+        </div>
+      </div>
+    </section>
+
+    <!-- Bannière Projet -->
+    <div class="project-banner">
+      <div>
+        <div class="project-banner-title">
+          Objet : Conception, Développement & Déploiement de l'Application Web laurentmanouaba.pro
+        </div>
+        <div class="project-banner-desc">
+          Plateforme institutionnelle haut de gamme, système multilingue (FR/EN/PT), réservation intelligente et espace de gestion CMS Studio.
+        </div>
+      </div>
+      <div class="project-banner-tag">
+        Forfait Clé en Main
+      </div>
+    </div>
+
+    <!-- Tableau des Prestations Détaillées -->
+    <div class="table-container">
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th style="width: 50px;" class="text-center">N°</th>
+            <th>Description de la Prestation & Livrables</th>
+            <th style="width: 80px;" class="text-center">Qté</th>
+            <th style="width: 120px;" class="text-right">Prix Unitaire</th>
+            <th style="width: 130px;" class="text-right">Total (FCFA)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Item 1 -->
+          <tr>
+            <td class="text-center" style="font-weight: 700; color: var(--primary);">01</td>
+            <td>
+              <div class="item-title">Conception UX/UI & Architecture Frontend Réactive</div>
+              <div class="item-desc">
+                Design sur-mesure respectant l'identité visuelle du cabinet d'innovations technologiques. Ergonomie épurée, typographies professionnelles, micro-animations immersives et effets d'inclinaison 3D. Optimisation 100% responsive sur mobile, tablette et desktop.
+              </div>
+              <div class="item-features">
+                <span class="item-pill">React 19</span>
+                <span class="item-pill">Vite 6</span>
+                <span class="item-pill">Micro-interactions</span>
+                <span class="item-pill">Mobile-First</span>
+              </div>
+            </td>
+            <td class="text-center">1 Ens.</td>
+            <td class="text-right">35 000</td>
+            <td class="text-right" style="font-weight: 700;">35 000</td>
+          </tr>
+
+          <!-- Item 2 -->
+          <tr>
+            <td class="text-center" style="font-weight: 700; color: var(--primary);">02</td>
+            <td>
+              <div class="item-title">Développement des 7 Pages Métier & Système Multilingue (FR, EN, PT)</div>
+              <div class="item-desc">
+                Développement des modules thématiques : Accueil interactif, Catalogue des 12 expertises R&D, Galerie des réalisations & interventions de terrain, Grille tarifaire avec guide comparatif, À Propos, Blog/Veille technologique et Contact avec cartographie. Intégration du sélecteur trilingue complet (Français, Anglais, Portugais/Brasil).
+              </div>
+              <div class="item-features">
+                <span class="item-pill">7 Pages Complètes</span>
+                <span class="item-pill">i18n Trilingue</span>
+                <span class="item-pill">12 Services R&D</span>
+                <span class="item-pill">Galerie Photo</span>
+              </div>
+            </td>
+            <td class="text-center">1 Ens.</td>
+            <td class="text-right">35 000</td>
+            <td class="text-right" style="font-weight: 700;">35 000</td>
+          </tr>
+
+          <!-- Item 3 -->
+          <tr>
+            <td class="text-center" style="font-weight: 700; color: var(--primary);">03</td>
+            <td>
+              <div class="item-title">Module de Réservation Intelligente WhatsApp & Paiement Sécurisé Stripe</div>
+              <div class="item-desc">
+                Tunnel de conversion avec modal de prise de rendez-vous intégrant la formulation automatique de messages WhatsApp structurés. Intégration de la passerelle de paiement bancaire Stripe (Payment Links sécurisés, gestion automatique du retour de paiement avec modal de confirmation et modalité sans commissions cachées).
+              </div>
+              <div class="item-features">
+                <span class="item-pill">WhatsApp API</span>
+                <span class="item-pill">Stripe Payment</span>
+                <span class="item-pill">Paiement CB Sécurisé</span>
+                <span class="item-pill">Notification temps réel</span>
+              </div>
+            </td>
+            <td class="text-center">1 Ens.</td>
+            <td class="text-right">25 000</td>
+            <td class="text-right" style="font-weight: 700;">25 000</td>
+          </tr>
+
+          <!-- Item 4 -->
+          <tr>
+            <td class="text-center" style="font-weight: 700; color: var(--primary);">04</td>
+            <td>
+              <div class="item-title">Espace d'Administration Privé « Studio CMS » & API de Synchronisation</div>
+              <div class="item-desc">
+                Panneau d'administration dédié (#studio) permettant au client de gérer en toute autonomie : ajout/modification d'articles de blog, mise à jour des photos d'interventions de terrain, configuration des paramètres Stripe et WhatsApp. API de persistance de données (PHP/JSON) assurant la synchronisation instantanée multi-navigateurs.
+              </div>
+              <div class="item-features">
+                <span class="item-pill">Espace Studio Dédié</span>
+                <span class="item-pill">API PHP / JSON</span>
+                <span class="item-pill">Multi-browser sync</span>
+                <span class="item-pill">Gestion autonome</span>
+              </div>
+            </td>
+            <td class="text-center">1 Ens.</td>
+            <td class="text-right">15 000</td>
+            <td class="text-right" style="font-weight: 700;">15 000</td>
+          </tr>
+
+          <!-- Item 5 -->
+          <tr>
+            <td class="text-center" style="font-weight: 700; color: var(--primary);">05</td>
+            <td>
+              <div class="item-title">Optimisation SEO, Sécurité, Performance & Mise en Production</div>
+              <div class="item-desc">
+                Configuration du référencement naturel avancé (balises Open Graph pour réseaux sociaux, Twitter Cards, Sitemap XML, robots.txt, balisage Schema.org JSON-LD). Mise en place des règles de réécriture URL (SPA redirects), optimisation des temps de chargement et déploiement en ligne.
+              </div>
+              <div class="item-features">
+                <span class="item-pill">SEO Avancé</span>
+                <span class="item-pill">Sitemap & Robots</span>
+                <span class="item-pill">Sécurité HTTPS</span>
+                <span class="item-pill">Mise en ligne</span>
+              </div>
+            </td>
+            <td class="text-center">1 Ens.</td>
+            <td class="text-right">10 000</td>
+            <td class="text-right" style="font-weight: 700;">10 000</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Récapitulatif et Conditions Financières -->
+    <div class="totals-layout">
+      <!-- Modalités de Paiement -->
+      <div class="payment-terms-box">
+        <div class="payment-terms-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Échéancier & Modalités de Règlement
+        </div>
+        <ul class="payment-terms-list">
+          <li><strong>Acompte de démarrage (50%) :</strong> 60 000 FCFA à la signature du devis et validation du cahier des charges.</li>
+          <li><strong>Solde de livraison (50%) :</strong> 60 000 FCFA à la mise en ligne finale et livraison des accès administrateur.</li>
+          <li><strong>Moyens acceptés :</strong> Virement bancaire, Paiement Mobile (T-Money / Flooz) ou Espèces contre reçu.</li>
+          <li><strong>Délai de réalisation :</strong> Clé en main, prêt au déploiement immédiat.</li>
+        </ul>
+      </div>
+
+      <!-- Bloc Totaux -->
+      <div class="totals-box">
+        <div class="total-row">
+          <span>Sous-total HT :</span>
+          <span>120 000 FCFA</span>
+        </div>
+        <div class="total-row">
+          <span>TVA (Régime Micro / Exonéré) :</span>
+          <span>0 FCFA</span>
+        </div>
+        <div class="total-row border-top grand-total">
+          <span>TOTAL NET À PAYER :</span>
+          <span>120 000 FCFA</span>
+        </div>
+        <div class="total-row split-payment">
+          <span>✓ Acompte 50% dû à la commande :</span>
+          <strong>60 000 FCFA</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spécifications Techniques Incluses -->
+    <div class="specs-grid">
+      <div class="spec-card">
+        <div class="spec-card-title">
+          <span>⚡ Performance & PWA</span>
+        </div>
+        <div class="spec-card-desc">
+          Temps de chargement inférieur à 1 seconde, bundle minifié et optimisé pour tout débit réseau en Afrique et à l'international.
+        </div>
+      </div>
+
+      <div class="spec-card">
+        <div class="spec-card-title">
+          <span>🔒 Souveraineté & Données</span>
+        </div>
+        <div class="spec-card-desc">
+          Zéro dépendance propriétaire. Le code source, les données JSON et les contenus appartiennent à 100% à M. Laurent Manouaba.
+        </div>
+      </div>
+
+      <div class="spec-card">
+        <div class="spec-card-title">
+          <span>🛠️ Garantie & Assistance</span>
+        </div>
+        <div class="spec-card-desc">
+          Garantie de bon fonctionnement de 30 jours offerte avec correction prioritaire de toute anomalie post-mise en ligne.
+        </div>
+      </div>
+    </div>
+
+    <!-- Conditions Générales de Vente Résumées -->
+    <div class="terms-section">
+      <div class="terms-title">Conditions de la prestation & Engagements</div>
+      <div class="terms-text">
+        <strong>1. Propriété intellectuelle :</strong> La totalité des droits patrimoniaux sur l'application développée sera transférée au client dès encaissement intégral du montant total convenu.<br />
+        <strong>2. Confidentialité :</strong> Le prestataire s'engage à observer une stricte confidentialité quant aux données, projets industriels et secrets d'affaires du client.<br />
+        <strong>3. Acceptation :</strong> La signature de ce document avec la mention manuscrite « Bon pour accord » et le versement du premier acompte valent bon de commande ferme et définitif.
+      </div>
+    </div>
+
+    <!-- Signatures -->
+    <div class="signatures-grid">
+      <!-- Signature Prestataire -->
+      <div class="signature-box">
+        <div>
+          <div class="signature-label">Pour le Prestataire : TAB TECH</div>
+          <div class="signature-mention">Signature & Cachet professionnel</div>
+        </div>
+        <div class="signature-line"></div>
+        <div class="signature-footer">Date : 27/10/2026</div>
+      </div>
+
+      <!-- Signature Client -->
+      <div class="signature-box">
+        <div>
+          <div class="signature-label">Pour le Client : M. Laurent G-M MANOUABA</div>
+          <div class="signature-mention">Mention manuscrite « Bon pour accord et commande »</div>
+        </div>
+        <div class="signature-line"></div>
+        <div class="signature-footer">Date : ______ / ______ / 2026</div>
+      </div>
+    </div>
+
+    <!-- Note de bas de page -->
+    <div class="invoice-footer-note">
+      Document contractuel établi par TAB TECH pour le compte de M. Laurent G-M Manouaba • Application web hébergée sur laurentmanouaba.pro
+    </div>
+  </div>
+
+</body>
+</html>

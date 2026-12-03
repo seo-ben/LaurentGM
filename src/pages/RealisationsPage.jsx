@@ -15,7 +15,7 @@ export function RealisationsPage({ onOpenBooking }) {
   const localizedItems = useMemo(() => {
     return items.map((item) => {
       const trans = realisations.find((r) => r.id === item.id);
-      return trans ? { ...item, ...trans, image: item.image || trans.image } : item;
+      return trans ? { ...item, ...trans, image: item.image !== undefined ? item.image : trans.image } : item;
     });
   }, [items, realisations]);
 
@@ -32,17 +32,6 @@ export function RealisationsPage({ onOpenBooking }) {
     ? localizedItems
     : localizedItems.filter((item) => item.category === activeCategory);
 
-  // Trigger fluid emergence from left/right whenever category changes or page loads
-  useEffect(() => {
-    const cards = document.querySelectorAll('.gallery-photo-card');
-    cards.forEach((card, idx) => {
-      card.classList.remove('is-in-view');
-      const delay = 40 + (idx % 6) * 90;
-      setTimeout(() => {
-        card.classList.add('is-in-view');
-      }, delay);
-    });
-  }, [activeCategory]);
 
   const handleOpenItem = (item) => {
     setSelectedItem(item);
@@ -153,12 +142,11 @@ export function RealisationsPage({ onOpenBooking }) {
             marginBottom: '64px'
           }}
         >
-          {filteredItems.map((item, index) => {
-            const isLeft = index % 2 === 0;
+          {filteredItems.map((item) => {
             return (
               <div
                 key={item.id}
-                className={`gallery-photo-card ${isLeft ? 'emerge-left' : 'emerge-right'}`}
+                className="gallery-photo-card"
                 onClick={() => handleOpenItem(item)}
                 style={{
                   position: 'relative',
@@ -269,35 +257,28 @@ export function RealisationsPage({ onOpenBooking }) {
       />
 
       <style>{`
-        /* Fluid entrance out of nowhere (left/right emergence) */
         .gallery-photo-card {
-          opacity: 0;
-          will-change: transform, opacity, filter;
-          transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1),
-                      opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
-                      filter 1s cubic-bezier(0.16, 1, 0.3, 1),
+          opacity: 1;
+          will-change: transform, box-shadow;
+          transition: transform 0.25s ease,
                       box-shadow 0.25s ease,
                       border-color 0.25s ease;
+          animation: photoFadeIn 0.35s ease backwards;
         }
 
-        .gallery-photo-card.emerge-left {
-          transform: translate3d(-100px, 0, 0) scale(0.85) rotate(-2deg);
-          filter: blur(12px);
+        @keyframes photoFadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(12px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
         }
 
-        .gallery-photo-card.emerge-right {
-          transform: translate3d(100px, 0, 0) scale(0.85) rotate(2deg);
-          filter: blur(12px);
-        }
-
-        .gallery-photo-card.is-in-view {
-          opacity: 1;
-          transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-          filter: blur(0px);
-        }
-
-        .gallery-photo-card.is-in-view:hover {
-          transform: translateY(-5px) scale(1.02) rotate(0deg) !important;
+        .gallery-photo-card:hover {
+          transform: translateY(-5px) scale(1.02) !important;
           box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18) !important;
           border-color: rgba(13, 148, 136, 0.4) !important;
         }
@@ -313,14 +294,6 @@ export function RealisationsPage({ onOpenBooking }) {
         @media (max-width: 640px) {
           .gallery-photos-grid {
             grid-template-columns: 1fr !important;
-          }
-
-          .gallery-photo-card.emerge-left {
-            transform: translate3d(-40px, 0, 0) scale(0.92);
-          }
-
-          .gallery-photo-card.emerge-right {
-            transform: translate3d(40px, 0, 0) scale(0.92);
           }
         }
       `}</style>

@@ -80,7 +80,7 @@ export const TRANSLATIONS = {
     },
     realisationsSection: {
       badge: "Portfolio & Résultats",
-      title: "Galerie & Interventions de Terrain",
+      title: "Interventions de Terrain",
       subtitle: "Découvrez nos missions concrètes : ateliers pour comités de direction, keynotes internationales, audits de rentabilité et modélisation R&D.",
       viewDetail: "Voir l'étude de cas",
       location: "Lieu",
@@ -368,7 +368,7 @@ export const TRANSLATIONS = {
     },
     realisationsSection: {
       badge: "Portfólio & Casos de Sucesso",
-      title: "Galeria & Realizações em Campo",
+      title: "Realizações em Campo",
       subtitle: "Conheça nossas intervenções reais: workshops executivos, palestras internacionais, auditorias de margem e modelagem de P&D.",
       viewDetail: "Ver estudo de caso",
       location: "Local",

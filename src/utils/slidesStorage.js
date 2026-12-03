@@ -1,6 +1,9 @@
 /**
+ * ==============================================================================
  * Gestion du stockage et de l'upload des images (Slider Hero & Galerie Réalisations)
+ * Système Hybride : LocalStorage (instantané) + API PHP / JSON Serveur (gratuit à vie, ne dort jamais)
  * Connecteur direct Cloudinary (Cloud Name: ssovwgsl / Preset: ml_default)
+ * ==============================================================================
  */
 import { REALISATIONS } from '../data/content';
 
@@ -35,7 +38,198 @@ export const DEFAULT_CLOUDINARY_CONFIG = {
 
 const STORAGE_KEY_SLIDES = 'lgm_hero_slides';
 const STORAGE_KEY_REALISATIONS = 'lgm_realisations_data';
+const STORAGE_KEY_PRICING = 'lgm_pricing_data';
 const STORAGE_KEY_CLOUDINARY = 'lgm_cloudinary_config';
+const STORAGE_KEY_UPDATED_AT = 'lgm_data_updated_at';
+
+export const DEFAULT_PRICING = {
+  'annuel-individu': 100,
+  'annuel-startup': 200,
+  'annuel-pme': 600,
+  'consult-basic': 90,
+  'consult-business': 490,
+  'consult-premium': 2000
+};
+
+/**
+ * Canal de diffusion BroadcastChannel pour synchronisation instantanée entre onglets (0ms)
+ */
+let broadcastChannel = null;
+if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+  try {
+    broadcastChannel = new BroadcastChannel('lgm_sync_channel');
+    broadcastChannel.onmessage = (event) => {
+      const { type, data, updatedAt } = event.data || {};
+      if (type === 'realisations' && Array.isArray(data)) {
+        localStorage.setItem(STORAGE_KEY_REALISATIONS, JSON.stringify(data));
+        if (updatedAt) localStorage.setItem(STORAGE_KEY_UPDATED_AT, updatedAt.toString());
+        window.dispatchEvent(new CustomEvent('lgm_realisations_updated', { detail: data }));
+      } else if (type === 'slides' && Array.isArray(data)) {
+        localStorage.setItem(STORAGE_KEY_SLIDES, JSON.stringify(data));
+        if (updatedAt) localStorage.setItem(STORAGE_KEY_UPDATED_AT, updatedAt.toString());
+        window.dispatchEvent(new CustomEvent('lgm_slides_updated', { detail: data }));
+      } else if (type === 'pricing' && data && typeof data === 'object') {
+        localStorage.setItem(STORAGE_KEY_PRICING, JSON.stringify(data));
+        if (updatedAt) localStorage.setItem(STORAGE_KEY_UPDATED_AT, updatedAt.toString());
+        window.dispatchEvent(new CustomEvent('lgm_pricing_updated', { detail: data }));
+      }
+    };
+  } catch (e) {}
+}
+
+// Écoute de l'événement natif de stockage (entre onglets et fenêtres d'un même navigateur)
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY_REALISATIONS && e.newValue) {
+      try {
+        const parsed = JSON.parse(e.newValue);
+        window.dispatchEvent(new CustomEvent('lgm_realisations_updated', { detail: parsed }));
+      } catch (err) {}
+    }
+    if (e.key === STORAGE_KEY_SLIDES && e.newValue) {
+      try {
+        const parsed = JSON.parse(e.newValue);
+        window.dispatchEvent(new CustomEvent('lgm_slides_updated', { detail: parsed }));
+      } catch (err) {}
+    }
+    if (e.key === STORAGE_KEY_PRICING && e.newValue) {
+      try {
+        const parsed = JSON.parse(e.newValue);
+        window.dispatchEvent(new CustomEvent('lgm_pricing_updated', { detail: parsed }));
+      } catch (err) {}
+    }
+  });
+}
+
+/**
+ * =========================================================
+ * SYNCHRONISATION SERVEUR AUTOMATIQUE (API PHP / JSON)
+ * =========================================================
+ */
+
+/**
+ * Récupère les données les plus récentes depuis le serveur (/api/data.json ou /api/data.php)
+ * et met à jour le LocalStorage ainsi que l'interface pour tous les visiteurs du monde entier.
+ */
+export async function syncRemoteData() {
+  if (typeof window === 'undefined') return;
+
+  const endpoints = [
+    `/api/data.php?_t=${Date.now()}`,
+    `/api/data.json?_t=${Date.now()}`
+  ];
+
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url, {
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+
+      if (!res.ok) continue;
+
+      const data = await res.json();
+      if (!data || typeof data !== 'object') continue;
+
+      const localTime = parseInt(localStorage.getItem(STORAGE_KEY_UPDATED_AT) || '0', 10);
+      const serverTime = data.updatedAt ? new Date(data.updatedAt).getTime() : 0;
+
+      // Protection uniquement si l'utilisateur courant vient tout juste de sauvegarder (moins de 1.5s)
+      if (serverTime > 0 && localTime > 0 && localTime > serverTime + 1500) {
+        return data;
+      }
+
+      let hasChanges = false;
+
+      // Synchronisation du Slider Hero
+      if (Array.isArray(data.slides)) {
+        const localRaw = localStorage.getItem(STORAGE_KEY_SLIDES);
+        const serverRaw = JSON.stringify(data.slides);
+        if (localRaw !== serverRaw) {
+          localStorage.setItem(STORAGE_KEY_SLIDES, serverRaw);
+          window.dispatchEvent(new CustomEvent('lgm_slides_updated', { detail: data.slides }));
+          if (broadcastChannel) {
+            broadcastChannel.postMessage({ type: 'slides', data: data.slides, updatedAt: serverTime });
+          }
+          hasChanges = true;
+        }
+      }
+
+      // Synchronisation des Réalisations
+      if (Array.isArray(data.realisations)) {
+        const localRaw = localStorage.getItem(STORAGE_KEY_REALISATIONS);
+        const serverRaw = JSON.stringify(data.realisations);
+        if (localRaw !== serverRaw) {
+          localStorage.setItem(STORAGE_KEY_REALISATIONS, serverRaw);
+          window.dispatchEvent(new CustomEvent('lgm_realisations_updated', { detail: data.realisations }));
+          if (broadcastChannel) {
+            broadcastChannel.postMessage({ type: 'realisations', data: data.realisations, updatedAt: serverTime });
+          }
+          hasChanges = true;
+        }
+      }
+
+      // Synchronisation des Prix & Formules
+      if (data.pricing && typeof data.pricing === 'object' && !Array.isArray(data.pricing)) {
+        const localRaw = localStorage.getItem(STORAGE_KEY_PRICING);
+        const serverRaw = JSON.stringify(data.pricing);
+        if (localRaw !== serverRaw) {
+          localStorage.setItem(STORAGE_KEY_PRICING, serverRaw);
+          window.dispatchEvent(new CustomEvent('lgm_pricing_updated', { detail: data.pricing }));
+          if (broadcastChannel) {
+            broadcastChannel.postMessage({ type: 'pricing', data: data.pricing, updatedAt: serverTime });
+          }
+          hasChanges = true;
+        }
+      }
+
+      if (serverTime > 0) {
+        localStorage.setItem(STORAGE_KEY_UPDATED_AT, serverTime.toString());
+      }
+
+      if (hasChanges) {
+        console.log('[LGM Sync] Données synchronisées avec succès depuis le serveur.');
+      }
+      return data;
+    } catch (err) {
+      // Échec silencieux si hors ligne ou endpoint inaccessible
+    }
+  }
+}
+
+/**
+ * Envoie les données modifiées vers le serveur (/api/data.php) pour écriture dans data.json
+ */
+export async function syncToServer(payload) {
+  if (typeof window === 'undefined') return false;
+
+  try {
+    const res = await fetch('/api/data.php', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      console.warn(`[LGM Sync] Erreur serveur HTTP ${res.status}`);
+      return false;
+    }
+
+    const json = await res.json();
+    console.log('[LGM Sync] Sauvegarde réussie sur le serveur :', json);
+    if (json.updatedAt) {
+      const serverTime = new Date(json.updatedAt).getTime();
+      localStorage.setItem(STORAGE_KEY_UPDATED_AT, serverTime.toString());
+    }
+    return true;
+  } catch (err) {
+    console.warn('[LGM Sync] Sauvegarde serveur en attente (mode local ou hors ligne) :', err.message);
+    return false;
+  }
+}
 
 /**
  * =========================================================
@@ -60,8 +254,15 @@ export function getStoredSlides() {
 export function saveStoredSlides(slides) {
   if (typeof window === 'undefined') return;
   try {
+    const now = Date.now();
+    localStorage.setItem(STORAGE_KEY_UPDATED_AT, now.toString());
     localStorage.setItem(STORAGE_KEY_SLIDES, JSON.stringify(slides));
     window.dispatchEvent(new CustomEvent('lgm_slides_updated', { detail: slides }));
+    if (broadcastChannel) {
+      broadcastChannel.postMessage({ type: 'slides', data: slides, updatedAt: now });
+    }
+    // Synchronisation en arrière-plan vers le serveur
+    syncToServer({ slides });
   } catch (err) {
     console.error('Erreur sauvegarde slides dans localStorage:', err);
   }
@@ -83,7 +284,7 @@ export function getStoredRealisations() {
     const raw = localStorage.getItem(STORAGE_KEY_REALISATIONS);
     if (!raw) return REALISATIONS;
     const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) {
+    if (Array.isArray(parsed)) {
       return parsed;
     }
   } catch (err) {
@@ -95,8 +296,15 @@ export function getStoredRealisations() {
 export function saveStoredRealisations(items) {
   if (typeof window === 'undefined') return;
   try {
+    const now = Date.now();
+    localStorage.setItem(STORAGE_KEY_UPDATED_AT, now.toString());
     localStorage.setItem(STORAGE_KEY_REALISATIONS, JSON.stringify(items));
     window.dispatchEvent(new CustomEvent('lgm_realisations_updated', { detail: items }));
+    if (broadcastChannel) {
+      broadcastChannel.postMessage({ type: 'realisations', data: items, updatedAt: now });
+    }
+    // Synchronisation en arrière-plan vers le serveur
+    syncToServer({ realisations: items });
   } catch (err) {
     console.error('Erreur sauvegarde réalisations dans localStorage:', err);
   }
@@ -182,4 +390,51 @@ export function uploadToCloudinary(file, onProgress) {
 
     xhr.send(formData);
   });
+}
+
+// Lancement automatique de la synchronisation au chargement du script
+if (typeof window !== 'undefined') {
+  syncRemoteData();
+}
+
+/**
+ * =========================================================
+ * GESTION DES PRIX & FORMULES D'ACCOMPAGNEMENT
+ * =========================================================
+ */
+export function getStoredPricing() {
+  if (typeof window === 'undefined') return DEFAULT_PRICING;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_PRICING);
+    if (!raw) return DEFAULT_PRICING;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return { ...DEFAULT_PRICING, ...parsed };
+    }
+  } catch (err) {
+    console.error('Erreur lecture prix depuis localStorage:', err);
+  }
+  return DEFAULT_PRICING;
+}
+
+export async function saveStoredPricing(pricingMap) {
+  if (typeof window === 'undefined') return false;
+  try {
+    const merged = { ...DEFAULT_PRICING, ...pricingMap };
+    const now = Date.now();
+    localStorage.setItem(STORAGE_KEY_UPDATED_AT, now.toString());
+    localStorage.setItem(STORAGE_KEY_PRICING, JSON.stringify(merged));
+    window.dispatchEvent(new CustomEvent('lgm_pricing_updated', { detail: merged }));
+    if (broadcastChannel) {
+      broadcastChannel.postMessage({ type: 'pricing', data: merged, updatedAt: now });
+    }
+    return await syncToServer({ pricing: merged });
+  } catch (err) {
+    console.error('Erreur sauvegarde prix dans localStorage:', err);
+    return false;
+  }
+}
+
+export async function resetStoredPricing() {
+  return await saveStoredPricing(DEFAULT_PRICING);
 }

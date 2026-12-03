@@ -196,10 +196,18 @@ function PricingCard({ plan, index, onSelect, tabKey }) {
           {isRec ? (
             <>
               <Star size={13} fill="#0d9488" color="#0d9488" />
-              <span>Formule la plus sollicitée {plan.badge ? `(${plan.badge})` : ''}</span>
+              <span>
+                {lang === 'en'
+                  ? `Most requested package ${plan.badge ? `(${plan.badge})` : ''}`
+                  : lang === 'pt'
+                  ? `Fórmula mais solicitada ${plan.badge ? `(${plan.badge})` : ''}`
+                  : `Formule la plus sollicitée ${plan.badge ? `(${plan.badge})` : ''}`}
+              </span>
             </>
           ) : (
-            <span>{plan.badge || 'Formule Entrepreneuriale'}</span>
+            <span>
+              {plan.badge || (lang === 'en' ? 'Entrepreneurial Package' : lang === 'pt' ? 'Pacote Empreendedor' : 'Formule Entrepreneuriale')}
+            </span>
           )}
         </div>
 
@@ -286,7 +294,9 @@ function PricingCard({ plan, index, onSelect, tabKey }) {
               gap: '8px'
             }}
           >
-            <span>Prestations Incluses :</span>
+            <span>
+              {lang === 'en' ? 'Included Deliverables:' : lang === 'pt' ? 'Serviços Incluídos:' : 'Prestations Incluses :'}
+            </span>
             <div
               style={{
                 flex: 1,
@@ -531,6 +541,118 @@ export function PricingPage({ onOpenBooking }) {
   };
   const currentGuide = guideData[lang] || guideData.fr;
 
+  const headerTexts = {
+    fr: {
+      title: "Grille des Prix & Formules d'Accompagnement",
+      description: "Toutes les prises de rendez-vous et sessions de cadrage stratégique sont payantes avec règlement sécurisé en ligne. Tarifs clairs, prévisibles et transparents sans coûts cachés."
+    },
+    en: {
+      title: "Pricing & Strategic Advisory Packages",
+      description: "All strategic scoping appointments and sessions are paid engagements with secure online checkout. Clear, predictable, and transparent pricing with zero hidden fees."
+    },
+    pt: {
+      title: "Tabela de Preços & Planos de Acompanhamento",
+      description: "Todas as sessões de alinhamento e consultoria estratégica são remuneradas com pagamento seguro online. Valores claros, previsíveis e transparentes sem custos ocultos."
+    }
+  }[lang] || {
+    title: "Grille des Prix & Formules d'Accompagnement",
+    description: "Toutes les prises de rendez-vous et sessions de cadrage stratégique sont payantes avec règlement sécurisé en ligne. Tarifs clairs, prévisibles et transparents sans coûts cachés."
+  };
+
+  const guaranteesData = {
+    fr: [
+      {
+        icon: Lock,
+        bgColor: '#f0fdfa',
+        color: '#0d9488',
+        title: "Confidentialité & Accords NDA",
+        text: "Signature systématique d'un accord de non-divulgation avant tout échange sur vos secrets d'affaires et brevets."
+      },
+      {
+        icon: Award,
+        bgColor: '#ecfdf5',
+        color: '#059669',
+        title: "Zéro Dépendance Client",
+        text: "Transfert intégral des compétences, schémas directeurs et documentations techniques à vos équipes internes."
+      },
+      {
+        icon: Sparkles,
+        bgColor: '#eff6ff',
+        color: '#2563eb',
+        title: "Clarté Budgétaire Totale",
+        text: "Honoraires prévisibles et fermes. Aucun dépassement non préalablement validé d'un commun accord."
+      }
+    ],
+    en: [
+      {
+        icon: Lock,
+        bgColor: '#f0fdfa',
+        color: '#0d9488',
+        title: "Confidentiality & Non-Disclosure (NDA)",
+        text: "Systematic execution of bilateral NDAs before reviewing your intellectual property, trade secrets, or source code."
+      },
+      {
+        icon: Award,
+        bgColor: '#ecfdf5',
+        color: '#059669',
+        title: "Zero Client Vendor Lock-In",
+        text: "Full operational transfer of knowledge, architecture blueprints, and source documentation directly to your internal teams."
+      },
+      {
+        icon: Sparkles,
+        bgColor: '#eff6ff',
+        color: '#2563eb',
+        title: "Total Budgetary Transparency",
+        text: "Predictable, transparent advisory fees. Zero fee creep or unapproved billable hours without mutual sign-off."
+      }
+    ],
+    pt: [
+      {
+        icon: Lock,
+        bgColor: '#f0fdfa',
+        color: '#0d9488',
+        title: "Confidencialidade & Acordos de NDA",
+        text: "Assinatura sistemática de acordo de confidencialidade (NDA) antes de qualquer acesso aos seus segredos comerciais e patentes."
+      },
+      {
+        icon: Award,
+        bgColor: '#ecfdf5',
+        color: '#059669',
+        title: "Zero Dependência Tecnológica",
+        text: "Transferência integral de competências, esquemas diretores e documentações técnicas para suas equipes internas."
+      },
+      {
+        icon: Sparkles,
+        bgColor: '#eff6ff',
+        color: '#2563eb',
+        title: "Transparência Orçamentária Total",
+        text: "Honorários previsíveis e fixos. Nenhum custo adicional sem validação prévia e formal de comum acordo."
+      }
+    ]
+  }[lang] || [
+    {
+      icon: Lock,
+      bgColor: '#f0fdfa',
+      color: '#0d9488',
+      title: "Confidentialité & Accords NDA",
+      text: "Signature systématique d'un accord de non-divulgation avant tout échange sur vos secrets d'affaires et brevets."
+    },
+    {
+      icon: Award,
+      bgColor: '#ecfdf5',
+      color: '#059669',
+      title: "Zéro Dépendance Client",
+      text: "Transfert intégral des compétences, schémas directeurs et documentations techniques à vos équipes internes."
+    },
+    {
+      icon: Sparkles,
+      bgColor: '#eff6ff',
+      color: '#2563eb',
+      title: "Clarté Budgétaire Totale",
+      text: "Honoraires prévisibles et fermes. Aucun dépassement non préalablement validé d'un commun accord."
+    }
+  ];
+
   return (
     <div style={{ position: 'relative' }}>
       {/* Inline styles for keyframe animations & responsive layout */}
@@ -582,11 +704,10 @@ export function PricingPage({ onOpenBooking }) {
       <div className="page-header">
         <div className="container">
           <h1 className="page-title">
-            Grille des Prix & Formules d'Accompagnement
+            {headerTexts.title}
           </h1>
           <p className="page-description">
-            Toutes les prises de rendez-vous et sessions de cadrage stratégique sont payantes avec règlement sécurisé en ligne.
-            Tarifs clairs, prévisibles et transparents sans coûts cachés.
+            {headerTexts.description}
           </p>
 
           {/* Ligne d'accent technologique sous le titre */}
@@ -683,119 +804,49 @@ export function PricingPage({ onOpenBooking }) {
             marginBottom: '60px'
           }}
         >
-          <div
-            className="guide-step-card reveal-on-scroll"
-            style={{
-              backgroundColor: '#ffffff',
-              border: '1px solid rgba(15, 23, 42, 0.08)',
-              borderRadius: '16px',
-              padding: '24px',
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: '16px',
-              boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)'
-            }}
-          >
-            <div
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: '12px',
-                backgroundColor: '#f0fdfa',
-                color: '#0d9488',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0
-              }}
-            >
-              <Lock size={20} />
-            </div>
-            <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: '800', color: '#0f172a', marginBottom: '6px' }}>
-                Confidentialité & Accords NDA
-              </h3>
-              <p style={{ fontSize: '0.86rem', color: '#475569', lineHeight: 1.5, margin: 0 }}>
-                Signature systématique d'un accord de non-divulgation avant tout échange sur vos secrets d'affaires et brevets.
-              </p>
-            </div>
-          </div>
-
-          <div
-            className="guide-step-card reveal-on-scroll"
-            style={{
-              backgroundColor: '#ffffff',
-              border: '1px solid rgba(15, 23, 42, 0.08)',
-              borderRadius: '16px',
-              padding: '24px',
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: '16px',
-              boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)'
-            }}
-          >
-            <div
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: '12px',
-                backgroundColor: '#ecfdf5',
-                color: '#059669',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0
-              }}
-            >
-              <Award size={20} />
-            </div>
-            <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: '800', color: '#0f172a', marginBottom: '6px' }}>
-                Zéro Dépendance Client
-              </h3>
-              <p style={{ fontSize: '0.86rem', color: '#475569', lineHeight: 1.5, margin: 0 }}>
-                Transfert intégral des compétences, schémas directeurs et documentations techniques à vos équipes internes.
-              </p>
-            </div>
-          </div>
-
-          <div
-            className="guide-step-card reveal-on-scroll"
-            style={{
-              backgroundColor: '#ffffff',
-              border: '1px solid rgba(15, 23, 42, 0.08)',
-              borderRadius: '16px',
-              padding: '24px',
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: '16px',
-              boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)'
-            }}
-          >
-            <div
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: '12px',
-                backgroundColor: '#eff6ff',
-                color: '#2563eb',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0
-              }}
-            >
-              <Sparkles size={20} />
-            </div>
-            <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: '800', color: '#0f172a', marginBottom: '6px' }}>
-                Clarté Budgétaire Totale
-              </h3>
-              <p style={{ fontSize: '0.86rem', color: '#475569', lineHeight: 1.5, margin: 0 }}>
-                Honoraires prévisibles et fermes. Aucun dépassement non préalablement validé d'un commun accord.
-              </p>
-            </div>
-          </div>
+          {guaranteesData.map((item, idx) => {
+            const IconComp = item.icon;
+            return (
+              <div
+                key={idx}
+                className="guide-step-card reveal-on-scroll"
+                style={{
+                  backgroundColor: '#ffffff',
+                  border: '1px solid rgba(15, 23, 42, 0.08)',
+                  borderRadius: '16px',
+                  padding: '24px',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '16px',
+                  boxShadow: '0 2px 8px rgba(15, 23, 42, 0.03)'
+                }}
+              >
+                <div
+                  style={{
+                    width: '42px',
+                    height: '42px',
+                    borderRadius: '12px',
+                    backgroundColor: item.bgColor,
+                    color: item.color,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0
+                  }}
+                >
+                  <IconComp size={20} />
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '1rem', fontWeight: '800', color: '#0f172a', marginBottom: '6px' }}>
+                    {item.title}
+                  </h3>
+                  <p style={{ fontSize: '0.86rem', color: '#475569', lineHeight: 1.5, margin: 0 }}>
+                    {item.text}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
 
         {/* Guide Pratique : Comment Bien Choisir Votre Consultant */}

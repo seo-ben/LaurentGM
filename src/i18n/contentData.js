@@ -689,20 +689,6 @@ export const REALISATIONS_DATA = {
         shortDesc: "Facilitating an interactive executive masterclass focused on practical AI integration in daily business workflows.",
         impact: "45+ executives upskilled • 3 live use-cases deployed in 30 days"
       },
-      "realisation-2": {
-        title: "Keynote: Disruptive Technologies & Emerging Economies",
-        categoryLabel: "Conferences & Keynotes",
-        client: "Entrepreneurial Ecosystem & Investors",
-        shortDesc: "Plenary keynote detailing tangible opportunities across artificial intelligence, blockchain, and quantum computing.",
-        impact: "300+ attendees • Press coverage and high-value strategic partnerships"
-      },
-      "realisation-3": {
-        title: "Deep Tech Architecture & AI Model Engineering",
-        categoryLabel: "R&D & Deep Tech",
-        client: "Deep Tech Innovation Project",
-        shortDesc: "Applied research on neural network architectures, computer vision, and field-optimized predictive algorithms.",
-        impact: "99.4% algorithmic precision • Full sovereign data governance"
-      },
       "realisation-4": {
         title: "Applied Research & Analytical R&D Modeling",
         categoryLabel: "R&D & Deep Tech",
@@ -724,13 +710,6 @@ export const REALISATIONS_DATA = {
         shortDesc: "Deploying resilient microservices, secure containerization, and high-throughput automated data pipelines.",
         impact: "Compute latency cut by 4x • Cloud bill reduced by -28%"
       },
-      "realisation-7": {
-        title: "On-Site Executive Mentorship & Field Advisory",
-        categoryLabel: "Audits & Strategy",
-        client: "Enterprises & Founders",
-        shortDesc: "Face-to-face working sessions and strategic advisory for high-stakes technology capital allocations.",
-        impact: "100% of mandates delivered on schedule with zero budget overruns"
-      },
       "realisation-8": {
         title: "Eustress Management & Team Change Enablement",
         categoryLabel: "Workshops & Training",
@@ -749,20 +728,6 @@ export const REALISATIONS_DATA = {
         client: "Executivos e Líderes de PMEs",
         shortDesc: "Condução de workshop interativo sobre integração prática de Inteligência Artificial nos processos corporativos.",
         impact: "Mais de 45 líderes capacitados • 3 casos de uso implantados em 30 dias"
-      },
-      "realisation-2": {
-        title: "Palestra: Tecnologias Disruptivas & Economias Emergentes",
-        categoryLabel: "Palestras & Congressos",
-        client: "Ecossistema Empreendedor & Investidores",
-        shortDesc: "Keynote sobre oportunidades práticas oferecidas por IA, blockchain e computação quântica.",
-        impact: "Mais de 300 participantes • Repercussão na imprensa e parcerias firmadas"
-      },
-      "realisation-3": {
-        title: "Arquitetura Deep Tech & Engenharia de Modelos de IA",
-        categoryLabel: "P&D & Deep Tech",
-        client: "Projeto de Inovação Deep Tech",
-        shortDesc: "Pesquisa aplicada em redes neurais, visão computacional e modelos preditivos calibrados para campo.",
-        impact: "99.4% de precisão algorítmica • Soberania total dos dados"
       },
       "realisation-4": {
         title: "Sessão de Pesquisa & Modelagem de P&D Aplicada",
@@ -784,13 +749,6 @@ export const REALISATIONS_DATA = {
         client: "Fintechs & Plataformas Web",
         shortDesc: "Implantação de microsserviços escaláveis, conteinerização segura e pipelines automatizados de dados.",
         impact: "Tempo de processamento reduzido em 4x • Redução de -28% na fatura de nuvem"
-      },
-      "realisation-7": {
-        title: "Acompanhamento Presencial & Mentoria Executiva",
-        categoryLabel: "Auditorias & Estratégia",
-        client: "Empresas & Líderes de Negócios",
-        shortDesc: "Sessões presenciais de alinhamento e mentoria para tomada de decisão em investimentos tecnológicos.",
-        impact: "100% dos projetos entregues no prazo sem estouro de orçamento"
       },
       "realisation-8": {
         title: "Gestão do Eustress & Condução da Mudança em Equipe",
