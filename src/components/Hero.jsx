@@ -143,7 +143,7 @@ export function Hero({ onNavigate, onOpenBooking }) {
             {/* Deux boutons d'action */}
             <div className="hero-cta-wrapper">
               <button
-                onClick={() => onOpenBooking('Consultation Stratégique (90 $)')}
+                onClick={() => onOpenBooking('Consultation Stratégique')}
                 className="hero-btn-primary"
               >
                 <Calendar size={18} />

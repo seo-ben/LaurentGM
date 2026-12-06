@@ -163,12 +163,14 @@ export function ContactPage({ prefillData = null }) {
       'consult-premium'
     ];
 
+    let isCadrageSubject = false;
     if (prefillData.plan?.id && validPlanIds.includes(prefillData.plan.id)) {
       setSelectedSubjectId(prefillData.plan.id);
     } else if (prefillData.subject) {
       const lower = prefillData.subject.toLowerCase();
       if (lower.includes('cadrage') || lower.includes('consultation stratégique') || lower.includes('strategic consultation') || lower.includes('consulta estratégica')) {
         setSelectedSubjectId('cadrage');
+        isCadrageSubject = true;
       } else {
         setSelectedSubjectId('custom');
       }
@@ -178,8 +180,10 @@ export function ContactPage({ prefillData = null }) {
       setNote(prefillData.whatsappPayload);
     } else if (prefillData.summary) {
       setNote(prefillData.summary);
-    } else if (prefillData.subject) {
+    } else if (prefillData.subject && !isCadrageSubject) {
       setNote(prefillData.subject);
+    } else {
+      setNote('');
     }
   }, [prefillData]);
 
