@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useScrollReveal } from './hooks/useScrollReveal';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
-import { WhatsAppBookingModal } from './components/WhatsAppBookingModal';
 import { PaymentSuccessModal } from './components/PaymentSuccessModal';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { ScrollToTop } from './components/ScrollToTop';
@@ -62,9 +61,7 @@ export default function App() {
     }
     return 'home';
   });
-  const [bookingModalOpen, setBookingModalOpen] = useState(false);
-  const [selectedSubject, setSelectedSubject] = useState('');
-  const [bookingData, setBookingData] = useState(null);
+  const [prefillContact, setPrefillContact] = useState(null);
   const [paymentSuccessOpen, setPaymentSuccessOpen] = useState(false);
 
   // Détection du retour de paiement Stripe (?paiement=succes ou ?payment=success ou #paiement-succes)
@@ -142,20 +139,15 @@ export default function App() {
   // Observe and animate scroll-revealed elements (cards, text, images) on every page change
   useScrollReveal([currentPage]);
 
-  const handleOpenBooking = (payload = 'Consultation Stratégique (90 $)') => {
+  const handleOpenBooking = (payload = null) => {
     if (typeof payload === 'object' && payload !== null) {
-      setBookingData(payload);
-      setSelectedSubject(payload.subject || payload.planName || '');
+      setPrefillContact({ ...payload, _ts: Date.now() });
+    } else if (typeof payload === 'string' && payload.trim()) {
+      setPrefillContact({ subject: payload.trim(), _ts: Date.now() });
     } else {
-      setBookingData(null);
-      setSelectedSubject(payload);
+      setPrefillContact(null);
     }
-    setBookingModalOpen(true);
-  };
-
-  const handleCloseBooking = () => {
-    setBookingModalOpen(false);
-    setBookingData(null);
+    setCurrentPage('contact');
   };
 
   return (
@@ -188,7 +180,7 @@ export default function App() {
           <BlogPage onOpenBooking={handleOpenBooking} />
         )}
         {currentPage === 'contact' && (
-          <ContactPage />
+          <ContactPage prefillData={prefillContact} />
         )}
         {currentPage === 'studio' && (
           <AdminPage onNavigate={setCurrentPage} />
@@ -199,14 +191,6 @@ export default function App() {
       <Footer
         onNavigate={setCurrentPage}
         onOpenBooking={handleOpenBooking}
-      />
-
-      {/* WhatsApp Modal with live message generator and prefilled launch */}
-      <WhatsAppBookingModal
-        isOpen={bookingModalOpen}
-        onClose={handleCloseBooking}
-        initialSubject={selectedSubject}
-        bookingData={bookingData}
       />
 
       {/* Modale Succès Paiement Stripe avec notification WhatsApp immédiate au cabinet */}

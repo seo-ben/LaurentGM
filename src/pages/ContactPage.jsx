@@ -7,7 +7,7 @@ import { getStoredPricing } from '../utils/slidesStorage';
 import { PaymentConfirmationModal } from '../components/PaymentConfirmationModal';
 import { useLanguage } from '../i18n/LanguageContext';
 
-export function ContactPage() {
+export function ContactPage({ prefillData = null }) {
   const { lang, t } = useLanguage();
   const [stripeConfig, setStripeConfig] = useState(() => getStripeConfig());
   const [pricing, setPricing] = useState(() => getStoredPricing());
@@ -149,6 +149,39 @@ export function ContactPage() {
   const [note, setNote] = useState('');
   const [rgpdConsent, setRgpdConsent] = useState(true);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
+
+  // Pré-remplir automatiquement le formulaire quand on arrive depuis un bouton (Tarifs, Services, Blog, etc.)
+  useEffect(() => {
+    if (!prefillData) return;
+
+    const validPlanIds = [
+      'annuel-individu',
+      'annuel-startup',
+      'annuel-pme',
+      'consult-basic',
+      'consult-business',
+      'consult-premium'
+    ];
+
+    if (prefillData.plan?.id && validPlanIds.includes(prefillData.plan.id)) {
+      setSelectedSubjectId(prefillData.plan.id);
+    } else if (prefillData.subject) {
+      const lower = prefillData.subject.toLowerCase();
+      if (lower.includes('cadrage') || lower.includes('consultation stratégique') || lower.includes('strategic consultation') || lower.includes('consulta estratégica')) {
+        setSelectedSubjectId('cadrage');
+      } else {
+        setSelectedSubjectId('custom');
+      }
+    }
+
+    if (prefillData.whatsappPayload) {
+      setNote(prefillData.whatsappPayload);
+    } else if (prefillData.summary) {
+      setNote(prefillData.summary);
+    } else if (prefillData.subject) {
+      setNote(prefillData.subject);
+    }
+  }, [prefillData]);
 
   const selectedOption = subjectOptions.find((opt) => opt.id === selectedSubjectId) || subjectOptions[0];
   const selectedPrice = selectedOption.price;
