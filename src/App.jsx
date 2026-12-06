@@ -22,6 +22,13 @@ import { syncRemoteData } from './utils/slidesStorage';
 
 export default function App() {
   const { pageSeo, lang } = useLanguage();
+  const [, setStripeTick] = useState(0);
+
+  useEffect(() => {
+    const handleStripeUpdate = () => setStripeTick((t) => t + 1);
+    window.addEventListener('lgm_stripe_updated', handleStripeUpdate);
+    return () => window.removeEventListener('lgm_stripe_updated', handleStripeUpdate);
+  }, []);
 
   // Synchronisation continue et multi-navigateurs des données avec le serveur
   useEffect(() => {

@@ -99,6 +99,18 @@ function lgmBackendSyncPlugin() {
                   currentData.pricing = payload.pricing;
                 }
 
+                if (payload.stripe && typeof payload.stripe === 'object' && !Array.isArray(payload.stripe)) {
+                  currentData.stripe = payload.stripe;
+                }
+
+                if ('blogs' in payload) {
+                  if (Array.isArray(payload.blogs)) {
+                    currentData.blogs = payload.blogs;
+                  } else {
+                    delete currentData.blogs;
+                  }
+                }
+
                 currentData.updatedAt = new Date().toISOString();
 
                 fs.writeFileSync(dataFilePath, JSON.stringify(currentData, null, 2), 'utf-8');

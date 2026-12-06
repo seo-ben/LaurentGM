@@ -195,18 +195,26 @@ export function AboutPage({ onOpenBooking }) {
 
             <p style={{ fontSize: '1rem', color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '16px' }}>
               {isEn
-                ? "Dedicated to applied research and computational systems, our advisory firm guides forward-looking enterprises through critical technology transitions without compromising operational reality or human capital."
+                ? "Dedicated to applied research and computational sciences, our advisory firm supports organizations through major technological transitions without ever losing sight of economic and human realities."
                 : isPt
-                ? "Dedicada à pesquisa aplicada e sistemas computacionais, nossa consultoria orienta empresas em transições tecnológicas cruciais, preservando a realidade operacional e o capital humano."
-                : "Dédié à la recherche appliquée et aux sciences computationnelles, notre cabinet accompagne les organisations à franchir les tournants technologiques majeurs sans perdre de vue la réalité économique et humaine."}
+                ? "Dedicada à pesquisa aplicada e às ciências computacionais, nossa consultoria acompanha as organizações em suas grandes transições tecnológicas, sem nunca perder de vista as realidades econômicas e humanas."
+                : "Dédié à la recherche appliquée et aux sciences computationnelles, notre cabinet accompagne les organisations dans leurs transitions technologiques majeures, sans jamais perdre de vue les réalités économiques et humaines."}
+            </p>
+
+            <p style={{ fontSize: '0.96rem', color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '16px' }}>
+              {isEn
+                ? "This approach builds on the multidisciplinary background of its founder, Laurent G-M MANOUABA, consultant and expert in project management and technological innovation, who combines solid training and technical mastery (electrical equipment, general electronics, IT and network maintenance, information systems administration, massive data management — Big Data — and search engine optimization — SEO) with proven experience leading international projects across Africa, Europe, North America, Latin America, and Asia."
+                : isPt
+                ? "Essa abordagem baseia-se na trajetória multidisciplinar de seu fundador, Laurent G-M MANOUABA, consultor e especialista em gestão de projetos e inovação tecnológica, que alia sólida formação e domínio técnico (eletricidade de equipamentos, eletrônica geral, manutenção de informática e redes, administração de sistemas de informação, gestão de dados massivos — Big Data — e otimização para mecanismos de busca — SEO) a uma experiência comprovada na condução de projetos internacionais na África, Europa, América do Norte, América Latina e Ásia."
+                : "Cette approche s'appuie sur le parcours pluridisciplinaire de son fondateur, Laurent G-M MANOUABA, consultant et expert en gestion de projets et d’innovation technologique, qui allie une solide formation et maîtrise technique (électricité d'équipement, électronique générale, maintenance informatique et réseaux, administration des systèmes d'information, gestion des données massives — Big Data — et référencement naturel — SEO) à une expérience éprouvée dans la conduite de projets internationaux à travers des pays d'Afrique, d'Europe, d'Amérique du Nord, d'Amérique latine et d'Asie."}
             </p>
 
             <p style={{ fontSize: '0.96rem', color: 'var(--text-secondary)', lineHeight: 1.7, marginBottom: '24px' }}>
               {isEn
-                ? "Our methodology combines global strategic foresight with rigorous field execution. Spanning generative AI, edge computing, cybersecurity, and financial modeling, we act as an executive bridge between engineering teams and boardroom ROI imperatives."
+                ? "Our methodology thus combines a global strategic vision with strong local roots. Backed by our cross-disciplinary expertise (computing, electronics, distributed computing, economic modeling), we act as a true bridge between engineers' technical imperatives and executives' financial objectives."
                 : isPt
-                ? "Nossa metodologia combina visão estratégica global com execução precisa em campo. Integrando IA generativa, computação em borda, segurança cibernética e modelagem financeira, atuamos como ponte entre as equipes técnicas e os imperativos de ROI dos executivos."
-                : "Notre méthode réunit une vision stratégique globale et un ancrage local fort. Grâce à une expertise pluridisciplinaire (informatique, électronique, calcul distribué, modélisation économique), nous intervenons comme un traducteur entre les impératifs des ingénieurs et les objectifs financiers des dirigeants."}
+                ? "Nossa metodologia combina, assim, uma visão estratégica global com forte atuação local. Apoiados em nossas competências transversais (informática, eletrônica, computação distribuída, modelagem econômica), atuamos como um verdadeiro elo entre os imperativos técnicos dos engenheiros e os objetivos financeiros dos dirigentes."
+                : "Notre méthodologie conjugue ainsi une vision stratégique globale à un ancrage local fort. Forts de nos compétences transversales (informatique, électronique, calcul distribué, modélisation économique), nous agissons comme un véritable trait d'union entre les impératifs techniques des ingénieurs et les objectifs financiers des dirigeants."}
             </p>
 
             {/* 4 Valeurs fondamentales */}

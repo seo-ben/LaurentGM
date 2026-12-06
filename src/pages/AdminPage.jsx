@@ -28,7 +28,8 @@ import {
   X,
   CreditCard,
   AlertTriangle,
-  DollarSign
+  DollarSign,
+  FileText
 } from 'lucide-react';
 import {
   getStoredSlides,
@@ -41,6 +42,9 @@ import {
   saveStoredPricing,
   resetStoredPricing,
   DEFAULT_PRICING,
+  getStoredBlogs,
+  saveStoredBlogs,
+  resetStoredBlogs,
   getCloudinaryConfig,
   saveCloudinaryConfig,
   uploadToCloudinary,
@@ -48,6 +52,7 @@ import {
 } from '../utils/slidesStorage';
 import { getStripeConfig, saveStripeConfig, isStripeConfigured } from '../utils/stripeConfig';
 import { REALISATION_CATEGORIES, ANNUAL_PLANS, SPOT_PLANS } from '../data/content';
+import { BLOG_CATEGORIES_BY_LANG } from '../data/defaultBlogs';
 
 const CATEGORY_META = {
   ateliers: { label: 'Ateliers & Formations', bg: 'rgba(13, 148, 136, 0.1)', color: '#0d9488' },
@@ -92,6 +97,17 @@ export function AdminPage({ onNavigate }) {
   const [copiedStripeUrl, setCopiedStripeUrl] = useState('');
   const [pricingDraft, setPricingDraft] = useState(() => getStoredPricing());
   const [savingPricing, setSavingPricing] = useState(false);
+
+  // -------------------------------------------------------------
+  // BLOG & RECHERCHE
+  // -------------------------------------------------------------
+  const [blogs, setBlogs] = useState(() => getStoredBlogs('fr'));
+  const [editingBlogId, setEditingBlogId] = useState(null);
+  const [blogDraft, setBlogDraft] = useState(null);
+  const [isUploadingBlogImg, setIsUploadingBlogImg] = useState(false);
+  const [blogUploadProgress, setBlogUploadProgress] = useState(0);
+  const [savingBlog, setSavingBlog] = useState(false);
+  const blogFileInputRef = useRef(null);
 
   const handleCopyStripeUrl = (text, key) => {
     if (navigator?.clipboard) {
@@ -220,6 +236,152 @@ export function AdminPage({ onNavigate }) {
     setPricingDraft(DEFAULT_PRICING);
     setSavingPricing(false);
     showNotif('success', 'Tarifs réinitialisés aux montants par défaut.');
+  };
+
+  // -------------------------------------------------------------
+  // BLOG & RECHERCHE HANDLERS
+  // -------------------------------------------------------------
+  const blogCategoryOptions = BLOG_CATEGORIES_BY_LANG.fr.filter((c) => c.id !== 'all');
+
+  const handleOpenNewBlog = () => {
+    const todayFr = new Date().toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+    setEditingBlogId('new');
+    setBlogDraft({
+      id: `blog-${Date.now()}`,
+      categoryKey: 'ia',
+      category: 'Intelligence Artificielle',
+      date: todayFr,
+      readTime: '5 min de lecture',
+      lead: false,
+      image: '/assets/ai-executive-lead.jpg',
+      title: '',
+      intro: '',
+      abstract: '',
+      keyTakeaway: '',
+      sectors: '',
+      whatsappPayload: ''
+    });
+  };
+
+  const handleOpenEditBlog = (art) => {
+    setEditingBlogId(art.id);
+    setBlogDraft({ ...art });
+  };
+
+  const handleCancelBlogEdit = () => {
+    setEditingBlogId(null);
+    setBlogDraft(null);
+  };
+
+  const handleBlogImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showNotif('error', "Veuillez sélectionner une image valide.");
+      return;
+    }
+    try {
+      setIsUploadingBlogImg(true);
+      setBlogUploadProgress(10);
+      const result = await uploadToCloudinary(file, (percent) => {
+        setBlogUploadProgress(percent);
+      });
+      setBlogDraft((prev) => (prev ? { ...prev, image: result.url } : prev));
+      showNotif('success', 'Image téléversée avec succès ! Cliquez sur Enregistrer pour publier.');
+    } catch (err) {
+      console.error(err);
+      showNotif('error', `Échec de l'upload : ${err.message}`);
+    } finally {
+      setIsUploadingBlogImg(false);
+      setBlogUploadProgress(0);
+      if (blogFileInputRef.current) blogFileInputRef.current.value = '';
+    }
+  };
+
+  const handleSaveBlog = async (e) => {
+    e.preventDefault();
+    if (!blogDraft) return;
+    if (!blogDraft.title.trim()) {
+      showNotif('error', "Veuillez saisir un titre pour l'article.");
+      return;
+    }
+
+    const cleanedDraft = {
+      ...blogDraft,
+      title: blogDraft.title.trim(),
+      category: (blogDraft.category || '').trim() || 'Recherche & Stratégie',
+      date: (blogDraft.date || '').trim() || 'Récent',
+      readTime: (blogDraft.readTime || '').trim() || '4 min de lecture',
+      image: (blogDraft.image || '').trim() || '/assets/ai-executive-lead.jpg',
+      intro: (blogDraft.intro || '').trim(),
+      abstract: (blogDraft.abstract || '').trim(),
+      keyTakeaway: (blogDraft.keyTakeaway || '').trim(),
+      sectors: (blogDraft.sectors || '').trim(),
+      whatsappPayload:
+        (blogDraft.whatsappPayload || '').trim() ||
+        `Bonjour, j'ai lu votre article « ${blogDraft.title.trim()} » et j'aimerais en discuter avec votre cabinet.`
+    };
+
+    let updated;
+    if (editingBlogId === 'new') {
+      updated = [cleanedDraft, ...blogs];
+    } else {
+      updated = blogs.map((b) => (b.id === editingBlogId ? cleanedDraft : b));
+    }
+
+    setSavingBlog(true);
+    setBlogs(updated);
+    const synced = await saveStoredBlogs(updated);
+    setSavingBlog(false);
+    setEditingBlogId(null);
+    setBlogDraft(null);
+    showNotif(
+      'success',
+      synced
+        ? 'Article enregistré et publié pour tous les visiteurs !'
+        : 'Article enregistré localement (synchronisation serveur en attente).'
+    );
+  };
+
+  const handleDeleteBlog = (art) => {
+    setConfirmModal({
+      title: "Supprimer cet article ?",
+      message: `Voulez-vous vraiment supprimer « ${art.title} » du Blog & Recherche ?`,
+      confirmLabel: 'Supprimer',
+      isDanger: true,
+      onConfirm: async () => {
+        const updated = blogs.filter((b) => b.id !== art.id);
+        setBlogs(updated);
+        await saveStoredBlogs(updated);
+        if (editingBlogId === art.id) {
+          setEditingBlogId(null);
+          setBlogDraft(null);
+        }
+        setConfirmModal(null);
+        showNotif('success', 'Article supprimé avec succès.');
+      }
+    });
+  };
+
+  const handleResetBlogs = () => {
+    setConfirmModal({
+      title: 'Réinitialiser Blog & Recherche ?',
+      message: 'Tous les articles reviendront aux publications par défaut d’origine.',
+      confirmLabel: 'Réinitialiser',
+      isDanger: true,
+      onConfirm: async () => {
+        await resetStoredBlogs();
+        setBlogs(getStoredBlogs('fr'));
+        setEditingBlogId(null);
+        setBlogDraft(null);
+        setConfirmModal(null);
+        showNotif('success', 'Articles réinitialisés aux valeurs par défaut.');
+      }
+    });
   };
 
   // -------------------------------------------------------------
@@ -906,6 +1068,16 @@ export function AdminPage({ onNavigate }) {
             <DollarSign size={18} />
             <span>Prix & Formules</span>
             <span className="admin-tab-count">{ANNUAL_PLANS.length + SPOT_PLANS.length}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`admin-tab-item ${activeTab === 'blogs' ? 'active' : ''}`}
+            onClick={() => setActiveTab('blogs')}
+          >
+            <FileText size={18} />
+            <span>Blog & Recherche</span>
+            <span className="admin-tab-count">{blogs.length}</span>
           </button>
 
           <button
@@ -1966,6 +2138,347 @@ export function AdminPage({ onNavigate }) {
               </div>
             </div>
           </form>
+        </main>
+      )}
+
+      {/* =========================================================
+          CONTENU : ONGLET 5 - BLOG & RECHERCHE
+         ========================================================= */}
+      {activeTab === 'blogs' && (
+        <main className="container admin-main-content">
+          <div className="admin-section-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', marginBottom: '24px' }}>
+            <div>
+              <h2 className="admin-section-title" style={{ marginBottom: '4px' }}>
+                Gestion des Articles — Blog & Recherche
+              </h2>
+              <p className="admin-section-subtitle" style={{ margin: 0 }}>
+                Publiez de nouveaux articles ou modifiez les textes et images des publications existantes.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={handleResetBlogs}
+                className="admin-btn-outline"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+              >
+                <RotateCcw size={16} />
+                <span>Réinitialiser par défaut</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleOpenNewBlog}
+                className="admin-btn-primary"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+              >
+                <Plus size={18} />
+                <span>Publier un Nouvel Article</span>
+              </button>
+            </div>
+          </div>
+
+          {blogDraft && (
+            <form
+              onSubmit={handleSaveBlog}
+              style={{
+                backgroundColor: '#ffffff',
+                borderRadius: '16px',
+                border: '1.5px solid #0d9488',
+                padding: '24px',
+                marginBottom: '28px',
+                boxShadow: '0 8px 24px rgba(13, 148, 136, 0.08)'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+                <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#0f172a' }}>
+                  {editingBlogId === 'new' ? 'Nouvel article Blog & Recherche' : `Modifier : ${blogDraft.title || 'Article'}`}
+                </h3>
+                <button
+                  type="button"
+                  onClick={handleCancelBlogEdit}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 700 }}
+                >
+                  <X size={18} />
+                  <span>Fermer</span>
+                </button>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px', marginBottom: '16px' }}>
+                <div style={{ gridColumn: '1 / -1' }}>
+                  <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px', color: '#334155' }}>
+                    Titre de l’article *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={blogDraft.title}
+                    onChange={(e) => setBlogDraft((prev) => ({ ...prev, title: e.target.value }))}
+                    placeholder="Ex: Souveraineté numérique et IA en entreprise"
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.94rem' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px', color: '#334155' }}>
+                    Catégorie
+                  </label>
+                  <select
+                    value={blogDraft.categoryKey || 'ia'}
+                    onChange={(e) => {
+                      const key = e.target.value;
+                      const found = blogCategoryOptions.find((c) => c.id === key);
+                      setBlogDraft((prev) => ({
+                        ...prev,
+                        categoryKey: key,
+                        category: found ? found.label : prev.category
+                      }));
+                    }}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.92rem', backgroundColor: '#ffffff' }}
+                  >
+                    {blogCategoryOptions.map((cat) => (
+                      <option key={cat.id} value={cat.id}>{cat.label}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px', color: '#334155' }}>
+                    Libellé affiché de la catégorie
+                  </label>
+                  <input
+                    type="text"
+                    value={blogDraft.category}
+                    onChange={(e) => setBlogDraft((prev) => ({ ...prev, category: e.target.value }))}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.92rem' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px', color: '#334155' }}>
+                    Date de publication
+                  </label>
+                  <input
+                    type="text"
+                    value={blogDraft.date}
+                    onChange={(e) => setBlogDraft((prev) => ({ ...prev, date: e.target.value }))}
+                    placeholder="Ex: 5 décembre 2026"
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.92rem' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px', color: '#334155' }}>
+                    Temps de lecture
+                  </label>
+                  <input
+                    type="text"
+                    value={blogDraft.readTime}
+                    onChange={(e) => setBlogDraft((prev) => ({ ...prev, readTime: e.target.value }))}
+                    placeholder="Ex: 5 min de lecture"
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.92rem' }}
+                  />
+                </div>
+              </div>
+
+              {/* Image de l'article */}
+              <div style={{ backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '14px', marginBottom: '16px' }}>
+                <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '10px', color: '#334155' }}>
+                  Image de l’article
+                </label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
+                  <img
+                    src={blogDraft.image || '/assets/ai-executive-lead.jpg'}
+                    alt="Aperçu"
+                    style={{ width: '120px', height: '80px', objectFit: 'cover', borderRadius: '10px', border: '1px solid #cbd5e1', backgroundColor: '#ffffff' }}
+                  />
+                  <div style={{ flex: 1, minWidth: '220px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                      <input
+                        ref={blogFileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleBlogImageUpload}
+                        style={{ display: 'none' }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => blogFileInputRef.current?.click()}
+                        disabled={isUploadingBlogImg}
+                        className="admin-btn-outline"
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 14px', fontSize: '0.84rem' }}
+                      >
+                        <Upload size={15} />
+                        <span>{isUploadingBlogImg ? `Téléversement ${blogUploadProgress}%...` : 'Changer l’image (Cloudinary)'}</span>
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      value={blogDraft.image}
+                      onChange={(e) => setBlogDraft((prev) => ({ ...prev, image: e.target.value }))}
+                      placeholder="/assets/ai-executive-lead.jpg ou https://..."
+                      style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.84rem' }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '18px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px', color: '#334155' }}>
+                    Accroche / Introduction
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={blogDraft.intro}
+                    onChange={(e) => setBlogDraft((prev) => ({ ...prev, intro: e.target.value }))}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.92rem' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px', color: '#334155' }}>
+                    Contenu détaillé / Résumé analytique
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={blogDraft.abstract}
+                    onChange={(e) => setBlogDraft((prev) => ({ ...prev, abstract: e.target.value }))}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.92rem' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px', color: '#334155' }}>
+                    Point clé à retenir
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={blogDraft.keyTakeaway}
+                    onChange={(e) => setBlogDraft((prev) => ({ ...prev, keyTakeaway: e.target.value }))}
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.92rem' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px', color: '#334155' }}>
+                    Secteurs concernés
+                  </label>
+                  <input
+                    type="text"
+                    value={blogDraft.sectors}
+                    onChange={(e) => setBlogDraft((prev) => ({ ...prev, sectors: e.target.value }))}
+                    placeholder="Ex: Services B2B, industrie, banques, administration publique"
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.92rem' }}
+                  />
+                </div>
+
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.88rem', fontWeight: 700, color: '#0f172a' }}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(blogDraft.lead)}
+                    onChange={(e) => setBlogDraft((prev) => ({ ...prev, lead: e.target.checked }))}
+                  />
+                  <span>Mettre en avant (Article à la Une en haut de la page Blog)</span>
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={handleCancelBlogEdit}
+                  className="admin-btn-outline"
+                  style={{ padding: '10px 18px' }}
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingBlog || isUploadingBlogImg}
+                  className="admin-btn-primary"
+                  style={{ padding: '10px 22px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                >
+                  <Check size={17} />
+                  <span>{savingBlog ? 'Publication...' : 'Enregistrer & Publier'}</span>
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Liste des articles existants */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '14px' }}>
+            {blogs.map((art) => (
+              <div
+                key={art.id}
+                style={{
+                  backgroundColor: '#ffffff',
+                  borderRadius: '14px',
+                  border: '1px solid #e2e8f0',
+                  padding: '16px',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: '16px'
+                }}
+              >
+                <img
+                  src={art.image || '/assets/ai-executive-lead.jpg'}
+                  alt={art.title}
+                  style={{ width: '110px', height: '76px', objectFit: 'cover', borderRadius: '10px', border: '1px solid #e2e8f0', flexShrink: 0 }}
+                />
+                <div style={{ flex: 1, minWidth: '220px' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                    <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#0d9488', backgroundColor: 'rgba(13, 148, 136, 0.1)', padding: '2px 8px', borderRadius: '999px' }}>
+                      {art.category}
+                    </span>
+                    {art.lead && (
+                      <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#b45309', backgroundColor: '#fef3c7', padding: '2px 8px', borderRadius: '999px' }}>
+                        À la Une
+                      </span>
+                    )}
+                    <span style={{ fontSize: '0.76rem', color: '#64748b' }}>
+                      {art.date} • {art.readTime}
+                    </span>
+                  </div>
+                  <h4 style={{ margin: '0 0 4px 0', fontSize: '1rem', fontWeight: 800, color: '#0f172a' }}>
+                    {art.title}
+                  </h4>
+                  <p style={{ margin: 0, fontSize: '0.84rem', color: '#475569', lineHeight: 1.45 }}>
+                    {art.intro}
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEditBlog(art)}
+                    className="admin-btn-outline"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 14px', fontSize: '0.84rem' }}
+                  >
+                    <Edit3 size={15} />
+                    <span>Modifier</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteBlog(art)}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '8px 12px',
+                      fontSize: '0.84rem',
+                      borderRadius: '10px',
+                      border: '1px solid #fecaca',
+                      backgroundColor: '#fef2f2',
+                      color: '#dc2626',
+                      fontWeight: 700,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </main>
       )}
 

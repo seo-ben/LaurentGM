@@ -4,6 +4,8 @@
  * soit directement depuis le Studio Admin (stockage persistant localStorage).
  */
 
+import { syncToServer } from './slidesStorage';
+
 const STORAGE_KEY = 'lgm_stripe_config';
 
 // Valeurs de secours en dur (utilisées automatiquement si non trouvées dans le .env)
@@ -88,7 +90,10 @@ export function saveStripeConfig(config) {
       ...config,
       updatedAt: new Date().toISOString()
     };
+    localStorage.setItem('lgm_data_updated_at', Date.now().toString());
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent('lgm_stripe_updated', { detail: updated }));
+    syncToServer({ stripe: updated });
     return updated;
   } catch (e) {
     console.error('Erreur sauvegarde configuration Stripe :', e);
@@ -102,7 +107,11 @@ export function saveStripeConfig(config) {
 export function resetStripeConfig() {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(STORAGE_KEY);
-  return getStripeConfig();
+  const reset = getStripeConfig();
+  localStorage.setItem('lgm_data_updated_at', Date.now().toString());
+  window.dispatchEvent(new CustomEvent('lgm_stripe_updated', { detail: reset }));
+  syncToServer({ stripe: reset });
+  return reset;
 }
 
 /**

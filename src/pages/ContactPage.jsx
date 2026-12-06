@@ -1,23 +1,139 @@
-import React, { useState } from 'react';
-import { Phone, Mail, MapPin, Calendar, MessageSquare, ExternalLink, ShieldCheck, CheckCircle2, CreditCard, Lock } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Phone, Mail, MapPin, Calendar, ExternalLink, ShieldCheck, CreditCard } from 'lucide-react';
 import { CONTACT_INFO } from '../data/content';
 import { LinkedinIcon, FacebookIcon, TwitterXIcon, WhatsappIcon } from '../components/SocialIcons';
 import { getStripeConfig } from '../utils/stripeConfig';
+import { getStoredPricing } from '../utils/slidesStorage';
 import { PaymentConfirmationModal } from '../components/PaymentConfirmationModal';
 import { useLanguage } from '../i18n/LanguageContext';
 
 export function ContactPage() {
   const { lang, t } = useLanguage();
-  const stripeConfig = getStripeConfig();
+  const [stripeConfig, setStripeConfig] = useState(() => getStripeConfig());
+  const [pricing, setPricing] = useState(() => getStoredPricing());
+
+  useEffect(() => {
+    const refreshPricing = () => setPricing(getStoredPricing());
+    const refreshStripe = () => setStripeConfig(getStripeConfig());
+    window.addEventListener('lgm_pricing_updated', refreshPricing);
+    window.addEventListener('lgm_stripe_updated', refreshStripe);
+    return () => {
+      window.removeEventListener('lgm_pricing_updated', refreshPricing);
+      window.removeEventListener('lgm_stripe_updated', refreshStripe);
+    };
+  }, []);
 
   const isEn = lang === 'en';
   const isPt = lang === 'pt';
+  const currencySymbol = stripeConfig.currencySymbol || '$';
 
-  const defaultSubject = isEn
-    ? `Strategic Consultation (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol})`
-    : isPt
-    ? `Consulta Estratégica (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol})`
-    : `Consultation Stratégique de Cadrage (${stripeConfig.appointmentPrice} $)`;
+  const formatAmount = (amount) => {
+    const num = Number(amount);
+    if (!Number.isFinite(num)) return amount;
+    return isEn
+      ? num.toLocaleString('en-US')
+      : isPt
+      ? num.toLocaleString('pt-BR')
+      : num.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ');
+  };
+
+  const formatPriceTag = (amount, suffix = '') => {
+    const formatted = formatAmount(amount);
+    return isEn
+      ? `${currencySymbol}${formatted}${suffix}`
+      : `${formatted} ${currencySymbol}${suffix}`;
+  };
+
+  const consultPrice = stripeConfig.appointmentPrice ?? 90;
+  const pmePrice = pricing['annuel-pme'] ?? 600;
+  const startupPrice = pricing['annuel-startup'] ?? 200;
+  const individuPrice = pricing['annuel-individu'] ?? 100;
+  const businessPrice = pricing['consult-business'] ?? 490;
+  const basicPrice = pricing['consult-basic'] ?? 90;
+  const premiumPrice = pricing['consult-premium'] ?? 2000;
+
+  const subjectOptions = [
+    {
+      id: 'cadrage',
+      price: consultPrice,
+      isAnnual: false,
+      label: isEn
+        ? `Strategic Consultation (${formatPriceTag(consultPrice)})`
+        : isPt
+        ? `Consulta Estratégica (${formatPriceTag(consultPrice)})`
+        : `Consultation Stratégique de Cadrage (${formatPriceTag(consultPrice)})`
+    },
+    {
+      id: 'annuel-pme',
+      price: pmePrice,
+      isAnnual: true,
+      label: isEn
+        ? `Annual Advisory - SME (${formatPriceTag(pmePrice, '/yr')}) — Recommended`
+        : isPt
+        ? `Acompanhamento PME (${formatPriceTag(pmePrice, '/ano')}) — Recomendado`
+        : `Suivi Moral PME (${formatPriceTag(pmePrice, '/an')}) — Recommandé`
+    },
+    {
+      id: 'annuel-startup',
+      price: startupPrice,
+      isAnnual: true,
+      label: isEn
+        ? `Annual Advisory - Small Business (${formatPriceTag(startupPrice, '/yr')})`
+        : isPt
+        ? `Acompanhamento Pequena Empresa (${formatPriceTag(startupPrice, '/ano')})`
+        : `Suivi Moral Petite Entreprise (${formatPriceTag(startupPrice, '/an')})`
+    },
+    {
+      id: 'annuel-individu',
+      price: individuPrice,
+      isAnnual: true,
+      label: isEn
+        ? `Annual Advisory - Individual (${formatPriceTag(individuPrice, '/yr')})`
+        : isPt
+        ? `Acompanhamento Individual (${formatPriceTag(individuPrice, '/ano')})`
+        : `Suivi Physique Individu (${formatPriceTag(individuPrice, '/an')})`
+    },
+    {
+      id: 'consult-business',
+      price: businessPrice,
+      isAnnual: false,
+      label: isEn
+        ? `Business Consultation (${formatPriceTag(businessPrice)})`
+        : isPt
+        ? `Consultoria Empresarial (${formatPriceTag(businessPrice)})`
+        : `Consultance Business (${formatPriceTag(businessPrice)})`
+    },
+    {
+      id: 'consult-basic',
+      price: basicPrice,
+      isAnnual: false,
+      label: isEn
+        ? `Basic Consultation (${formatPriceTag(basicPrice)})`
+        : isPt
+        ? `Consultoria Básica (${formatPriceTag(basicPrice)})`
+        : `Consultance Basic (${formatPriceTag(basicPrice)})`
+    },
+    {
+      id: 'consult-premium',
+      price: premiumPrice,
+      isAnnual: false,
+      label: isEn
+        ? `Premium Advisory (${formatPriceTag(premiumPrice)})`
+        : isPt
+        ? `Consultoria Premium (${formatPriceTag(premiumPrice)})`
+        : `Consultance Premium (${formatPriceTag(premiumPrice)})`
+    },
+    {
+      id: 'custom',
+      price: consultPrice,
+      isAnnual: false,
+      label: isEn
+        ? 'General Inquiry / Tailored Project'
+        : isPt
+        ? 'Demanda Geral / Projeto Personalizado'
+        : 'Question générale / Projet sur-mesure'
+    }
+  ];
 
   const defaultSlot = isEn
     ? "This week — Afternoon (2 PM - 6 PM GMT)"
@@ -28,92 +144,23 @@ export function ContactPage() {
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [phone, setPhone] = useState('');
-  const [subject, setSubject] = useState(defaultSubject);
+  const [selectedSubjectId, setSelectedSubjectId] = useState('cadrage');
   const [slot, setSlot] = useState(defaultSlot);
   const [note, setNote] = useState('');
   const [rgpdConsent, setRgpdConsent] = useState(true);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
 
-  const signature = isEn
-    ? "_Sent via strategic consulting platform_"
-    : isPt
-    ? "_Enviado através da plataforma de consultoria estratégica_"
-    : "_Envoyé via la plateforme de conseil stratégique_";
+  const selectedOption = subjectOptions.find((opt) => opt.id === selectedSubjectId) || subjectOptions[0];
+  const selectedPrice = selectedOption.price;
+  const selectedPriceLabel = formatPriceTag(
+    selectedPrice,
+    selectedOption.isAnnual ? (isEn ? '/yr' : isPt ? '/ano' : '/an') : ''
+  );
 
-  const buildWhatsAppMessage = () => {
-    const lines = [
-      isEn ? "Hello," : isPt ? "Olá," : "Bonjour,",
-      "",
-      isEn
-        ? `I would like to schedule a strategic consultation (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}):`
-        : isPt
-        ? `Gostaria de agendar uma consulta estratégica (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}):`
-        : `Je souhaite prendre rendez-vous pour une consultation stratégique :`,
-      `*${isEn ? 'Topic' : isPt ? 'Assunto' : 'Sujet'} :* ${subject}`,
-      `*${isEn ? 'Name' : isPt ? 'Nome' : 'Nom'} :* ${name || (isEn ? '[Not specified]' : isPt ? '[Não especificado]' : '[Non précisé]')}`,
-      company ? `*${isEn ? 'Organization' : isPt ? 'Empresa' : 'Entreprise'} :* ${company}` : null,
-      phone ? `*${isEn ? 'Phone / Contact' : isPt ? 'Telefone / Contato' : 'Téléphone / Contact'} :* ${phone}` : null,
-      `*${isEn ? 'Preferred Slot' : isPt ? 'Horário Desejado' : 'Créneau souhaité'} :* ${slot}`,
-      note ? `*${isEn ? 'Message / Project' : isPt ? 'Mensagem / Projeto' : 'Message / Projet'} :* ${note}` : null,
-      `*${isEn ? 'Format' : isPt ? 'Modalidade' : 'Modalité'} :* ${
-        isEn
-          ? `Consultation (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}) - Direct card payment online or upon confirmation`
-          : isPt
-          ? `Consulta (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}) - Pagamento por cartão online ou na confirmação`
-          : `Consultation (${stripeConfig.appointmentPrice} $) - Règlement direct en ligne ou lien à la confirmation`
-      }`,
-      "",
-      signature
-    ].filter(Boolean);
-
-    return lines.join('\n');
-  };
-
-  const handleSendWhatsApp = (e) => {
+  const handleOpenPayment = (e) => {
     e.preventDefault();
-    const raw = buildWhatsAppMessage();
-    const encoded = encodeURIComponent(raw);
-    const url = `https://wa.me/${CONTACT_INFO.whatsappNumber}?text=${encoded}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    setShowPaymentModal(true);
   };
-
-  const handleDirectPayment = (e) => {
-    if (e) e.preventDefault();
-    const paymentUrl = (stripeConfig.paymentLinkUrl && stripeConfig.paymentLinkUrl.trim().length > 10)
-      ? stripeConfig.paymentLinkUrl.trim()
-      : 'https://buy.stripe.com/test_bJe14f75JfJC3IqbPZ43S00';
-
-    window.open(paymentUrl, '_blank', 'noopener,noreferrer');
-  };
-
-  const subjectOptions = isEn ? [
-    `Strategic Consultation (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol})`,
-    'Annual Advisory - SME ($600/yr) — Recommended',
-    'Annual Advisory - Small Business ($200/yr)',
-    'Annual Advisory - Individual ($100/yr)',
-    'Business Consultation ($490)',
-    'Basic Consultation ($90)',
-    'Premium Advisory ($2,000)',
-    'General Inquiry / Tailored Project'
-  ] : isPt ? [
-    `Consulta Estratégica (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol})`,
-    'Acompanhamento PME (600 $/ano) — Recomendado',
-    'Acompanhamento Pequena Empresa (200 $/ano)',
-    'Acompanhamento Individual (100 $/ano)',
-    'Consultoria Empresarial (490 $)',
-    'Consultoria Básica (90 $)',
-    'Consultoria Premium (2.000 $)',
-    'Demanda Geral / Projeto Personalizado'
-  ] : [
-    "Consultation Stratégique de Cadrage (90 $)",
-    "Suivi Moral PME (600 $/an) — Recommandé",
-    "Suivi Moral Petite Entreprise (200 $/an)",
-    "Suivi Physique Individu (100 $/an)",
-    "Consultance Business (490 $)",
-    "Consultance Basic (90 $)",
-    "Consultance Premium (2 000 $)",
-    "Question générale / Projet sur-mesure"
-  ];
 
   const slotOptions = [
     { value: t('bookingModal.slotMorning') || "Dès demain — Matinée (9h - 12h GMT)", label: t('bookingModal.slotMorning') || "Dès demain — Matinée (9h - 12h GMT)" },
@@ -174,15 +221,15 @@ export function ContactPage() {
                 : 'Vos informations sont préparées pour un cadrage direct et instantané avec le cabinet.'}
             </p>
 
-            <form onSubmit={handleSendWhatsApp}>
+            <form onSubmit={handleOpenPayment}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: '700', marginBottom: '6px' }}>
                     {t('bookingModal.subjectLabel')} *
                   </label>
                   <select
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
+                    value={selectedSubjectId}
+                    onChange={(e) => setSelectedSubjectId(e.target.value)}
                     style={{
                       width: '100%',
                       padding: '12px 14px',
@@ -194,8 +241,8 @@ export function ContactPage() {
                     }}
                   >
                     {subjectOptions.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
                       </option>
                     ))}
                   </select>
@@ -332,63 +379,6 @@ export function ContactPage() {
                   </label>
                 </div>
 
-                {/* WhatsApp Message Preview */}
-                <div
-                  style={{
-                    backgroundColor: '#f8fafc',
-                    border: '1px dashed var(--border-subtle)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '14px',
-                    fontSize: '0.82rem'
-                  }}
-                >
-                  <strong style={{ color: 'var(--text-primary)' }}>
-                    {isEn ? 'Live preview of message ready to send:' : isPt ? 'Pré-visualização da mensagem pronta para envio:' : 'Aperçu en direct du message prêt à être envoyé :'}
-                  </strong>
-                  <pre
-                    style={{
-                      whiteSpace: 'pre-wrap',
-                      fontFamily: 'inherit',
-                      marginTop: '6px',
-                      color: 'var(--text-secondary)'
-                    }}
-                  >
-                    {buildWhatsAppMessage()}
-                  </pre>
-                </div>
-
-                {/* Bouton d'action principal WhatsApp */}
-                <button
-                  type="submit"
-                  className="btn btn-whatsapp btn-block btn-lg"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '10px',
-                    padding: '14px 22px',
-                    fontWeight: '800'
-                  }}
-                >
-                  <MessageSquare size={19} />
-                  <span>
-                    {isEn
-                      ? `Send booking request via WhatsApp (${CONTACT_INFO.whatsappDisplay})`
-                      : isPt
-                      ? `Enviar solicitação no WhatsApp (${CONTACT_INFO.whatsappDisplay})`
-                      : `Envoyer ma demande de rendez-vous sur WhatsApp (${CONTACT_INFO.whatsappDisplay})`}
-                  </span>
-                </button>
-
-                {/* Séparateur pour option paiement direct */}
-                <div style={{ display: 'flex', alignItems: 'center', margin: '4px 0', gap: '12px' }}>
-                  <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-subtle)' }} />
-                  <span style={{ fontSize: '0.74rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)' }}>
-                    {t('bookingModal.orPayOnline')}
-                  </span>
-                  <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--border-subtle)' }} />
-                </div>
-
                 {/* Carte de Paiement Direct en bas du formulaire */}
                 <div
                   style={{
@@ -417,7 +407,11 @@ export function ContactPage() {
                       </div>
                       <div>
                         <span style={{ fontSize: '0.94rem', fontWeight: '800', color: '#0f172a' }}>
-                          {t('bookingModal.directPayTitle')}
+                          {isEn
+                            ? `Direct session checkout (${selectedPriceLabel})`
+                            : isPt
+                            ? `Pagamento direto da consulta (${selectedPriceLabel})`
+                            : `Paiement direct du rendez-vous (${selectedPriceLabel})`}
                         </span>
                       </div>
                     </div>
@@ -425,6 +419,7 @@ export function ContactPage() {
                       <span style={{ fontSize: '0.65rem', fontWeight: '800', padding: '2px 5px', borderRadius: '4px', backgroundColor: '#e2e8f0', color: '#1e293b' }}>CB</span>
                       <span style={{ fontSize: '0.65rem', fontWeight: '800', padding: '2px 5px', borderRadius: '4px', backgroundColor: '#e0e7ff', color: '#1e40af' }}>VISA</span>
                       <span style={{ fontSize: '0.65rem', fontWeight: '800', padding: '2px 5px', borderRadius: '4px', backgroundColor: '#ffedd5', color: '#c2410c' }}>MASTERCARD</span>
+                      <span style={{ fontSize: '0.65rem', fontWeight: '800', padding: '2px 5px', borderRadius: '4px', backgroundColor: '#ccfbf1', color: '#0f766e' }}>PIX</span>
                     </div>
                   </div>
 
@@ -433,8 +428,7 @@ export function ContactPage() {
                   </p>
 
                   <button
-                    type="button"
-                    onClick={() => setShowPaymentModal(true)}
+                    type="submit"
                     className="btn btn-primary btn-block"
                     style={{
                       backgroundColor: '#0d9488',
@@ -452,7 +446,13 @@ export function ContactPage() {
                     }}
                   >
                     <CreditCard size={18} />
-                    <span>{t('bookingModal.payCardBtn')}</span>
+                    <span>
+                      {isEn
+                        ? `Pay consultation directly (${selectedPriceLabel})`
+                        : isPt
+                        ? `Pagar consulta diretamente (${selectedPriceLabel})`
+                        : `Payer directement le rendez-vous (${selectedPriceLabel})`}
+                    </span>
                     <ExternalLink size={16} />
                   </button>
                 </div>
@@ -471,10 +471,10 @@ export function ContactPage() {
                   <ShieldCheck size={14} color="#0d9488" />
                   <span>
                     {isEn
-                      ? `Consultation (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}) • Direct card payment online or via WhatsApp confirmation`
+                      ? `Selected plan (${selectedPriceLabel}) • Secure online card payment`
                       : isPt
-                      ? `Consulta (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}) • Pagamento direto por cartão ou na confirmação via WhatsApp`
-                      : `Consultation (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}) • Règlement direct par carte en ligne ou sur WhatsApp à la confirmation`}
+                      ? `Plano selecionado (${selectedPriceLabel}) • Pagamento seguro por cartão online`
+                      : `Formule sélectionnée (${selectedPriceLabel}) • Règlement sécurisé par carte en ligne`}
                   </span>
                 </div>
               </div>
@@ -618,13 +618,13 @@ export function ContactPage() {
         isOpen={showPaymentModal}
         onClose={() => setShowPaymentModal(false)}
         details={{
-          subject,
+          subject: selectedOption.label,
           name,
           company,
           phone,
           slot,
           note,
-          price: stripeConfig.appointmentPrice
+          price: selectedPrice
         }}
       />
     </div>

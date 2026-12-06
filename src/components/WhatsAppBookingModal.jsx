@@ -40,6 +40,13 @@ export function WhatsAppBookingModal({
   const [isSent, setIsSent] = useState(false);
   const [isConfirmingPayment, setIsConfirmingPayment] = useState(false);
 
+  const effectivePriceLabel = (() => {
+    if (bookingData?.planPrice) return bookingData.planPrice;
+    const match = subject && subject.match(/\(([^)]*(?:\$|€|£|FCFA|XOF|US\$)[^)]*)\)/i);
+    if (match && match[1]) return match[1].trim();
+    return `${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}`;
+  })();
+
   // Sync state whenever modal opens or bookingData changes
   useEffect(() => {
     if (bookingData?.planName) {
@@ -366,10 +373,10 @@ export function WhatsAppBookingModal({
                         lineHeight: 1
                       }}
                     >
-                      {stripeConfig.appointmentPrice} {stripeConfig.currencySymbol}
+                      {effectivePriceLabel}
                     </div>
                     <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '3px' }}>
-                      {lang === 'en' ? 'One-time payment' : lang === 'pt' ? 'Pagamento único' : 'Paiement unique'}
+                      {bookingData?.planPeriod || (lang === 'en' ? 'One-time payment' : lang === 'pt' ? 'Pagamento único' : 'Paiement unique')}
                     </div>
                   </div>
                 </div>
@@ -396,6 +403,7 @@ export function WhatsAppBookingModal({
                     <span style={{ fontSize: '0.68rem', fontWeight: '800', padding: '3px 6px', borderRadius: '4px', backgroundColor: '#e2e8f0', color: '#1e293b' }}>CB</span>
                     <span style={{ fontSize: '0.68rem', fontWeight: '800', padding: '3px 6px', borderRadius: '4px', backgroundColor: '#e0e7ff', color: '#1e40af' }}>VISA</span>
                     <span style={{ fontSize: '0.68rem', fontWeight: '800', padding: '3px 6px', borderRadius: '4px', backgroundColor: '#ffedd5', color: '#c2410c' }}>MASTERCARD</span>
+                    <span style={{ fontSize: '0.68rem', fontWeight: '800', padding: '3px 6px', borderRadius: '4px', backgroundColor: '#ccfbf1', color: '#0f766e' }}>PIX</span>
                   </div>
                 </div>
               </div>
@@ -505,10 +513,10 @@ export function WhatsAppBookingModal({
                   <CreditCard size={19} />
                   <span>
                     {lang === 'en'
-                      ? `Confirm & Pay by Card (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol})`
+                      ? `Confirm & Pay by Card (${effectivePriceLabel})`
                       : lang === 'pt'
-                      ? `Confirmar e Pagar por Cartão (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol})`
-                      : `Confirmer & Régler par Carte (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol})`}
+                      ? `Confirmar e Pagar por Cartão (${effectivePriceLabel})`
+                      : `Confirmer & Régler par Carte (${effectivePriceLabel})`}
                   </span>
                   <ArrowRight size={18} />
                 </button>
@@ -601,24 +609,25 @@ export function WhatsAppBookingModal({
                     <CreditCard size={18} color="#0d9488" />
                     <strong style={{ fontSize: '0.94rem', color: '#0f172a' }}>
                       {lang === 'en'
-                        ? `Pay for my consultation now (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol})`
+                        ? `Pay for my formula now (${effectivePriceLabel})`
                         : lang === 'pt'
-                        ? `Pagar minha consulta agora (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol})`
-                        : `Régler ma consultation dès maintenant (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol})`}
+                        ? `Pagar meu plano agora (${effectivePriceLabel})`
+                        : `Régler ma formule dès maintenant (${effectivePriceLabel})`}
                     </strong>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <span style={{ fontSize: '0.65rem', fontWeight: '800', padding: '2px 5px', borderRadius: '4px', backgroundColor: '#e2e8f0', color: '#1e293b' }}>CB</span>
                     <span style={{ fontSize: '0.65rem', fontWeight: '800', padding: '2px 5px', borderRadius: '4px', backgroundColor: '#e0e7ff', color: '#1e40af' }}>VISA</span>
                     <span style={{ fontSize: '0.65rem', fontWeight: '800', padding: '2px 5px', borderRadius: '4px', backgroundColor: '#ffedd5', color: '#c2410c' }}>MASTERCARD</span>
+                    <span style={{ fontSize: '0.65rem', fontWeight: '800', padding: '2px 5px', borderRadius: '4px', backgroundColor: '#ccfbf1', color: '#0f766e' }}>PIX</span>
                   </div>
                 </div>
                 <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '0 0 14px 0', lineHeight: 1.5 }}>
                   {lang === 'en'
-                    ? `To permanently lock your slot right away, you can pay for the consultation (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}) online by credit card. You will automatically receive your receipt and tax invoice by email.`
+                    ? `To permanently lock your slot right away, you can complete the payment (${effectivePriceLabel}) online by credit card. You will automatically receive your receipt and tax invoice by email.`
                     : lang === 'pt'
-                    ? `Para garantir definitivamente seu horário agora, você pode pagar a consulta (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}) online por cartão. Você receberá seu recibo e nota por e-mail.`
-                    : `Pour bloquer définitivement votre créneau immédiatement, vous pouvez régler la consultation (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}) en ligne par carte bancaire. Vous recevrez automatiquement votre reçu et votre facture par email.`}
+                    ? `Para garantir definitivamente seu horário agora, você pode realizar o pagamento (${effectivePriceLabel}) online por cartão. Você receberá seu recibo e nota por e-mail.`
+                    : `Pour bloquer définitivement votre créneau immédiatement, vous pouvez régler le montant (${effectivePriceLabel}) en ligne par carte bancaire. Vous recevrez automatiquement votre reçu et votre facture par email.`}
                 </p>
                 <button
                   type="button"
@@ -641,10 +650,10 @@ export function WhatsAppBookingModal({
                   <CreditCard size={18} />
                   <span>
                     {lang === 'en'
-                      ? `Pay consultation by Card (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol})`
+                      ? `Pay by Card (${effectivePriceLabel})`
                       : lang === 'pt'
-                      ? `Pagar consulta por Cartão (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol})`
-                      : `Régler ma consultation par Carte (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol})`}
+                      ? `Pagar por Cartão (${effectivePriceLabel})`
+                      : `Régler par Carte (${effectivePriceLabel})`}
                   </span>
                 </button>
               </div>
@@ -1124,7 +1133,11 @@ export function WhatsAppBookingModal({
                       </div>
                       <div>
                         <span style={{ fontSize: '0.94rem', fontWeight: '800', color: '#0f172a' }}>
-                          {t('bookingModal.directPayTitle')}
+                          {lang === 'en'
+                            ? `Direct checkout (${effectivePriceLabel})`
+                            : lang === 'pt'
+                            ? `Pagamento direto (${effectivePriceLabel})`
+                            : `Paiement direct (${effectivePriceLabel})`}
                         </span>
                       </div>
                     </div>
@@ -1132,6 +1145,7 @@ export function WhatsAppBookingModal({
                       <span style={{ fontSize: '0.65rem', fontWeight: '800', padding: '2px 5px', borderRadius: '4px', backgroundColor: '#e2e8f0', color: '#1e293b' }}>CB</span>
                       <span style={{ fontSize: '0.65rem', fontWeight: '800', padding: '2px 5px', borderRadius: '4px', backgroundColor: '#e0e7ff', color: '#1e40af' }}>VISA</span>
                       <span style={{ fontSize: '0.65rem', fontWeight: '800', padding: '2px 5px', borderRadius: '4px', backgroundColor: '#ffedd5', color: '#c2410c' }}>MASTERCARD</span>
+                    <span style={{ fontSize: '0.65rem', fontWeight: '800', padding: '2px 5px', borderRadius: '4px', backgroundColor: '#ccfbf1', color: '#0f766e' }}>PIX</span>
                     </div>
                   </div>
 
@@ -1159,7 +1173,13 @@ export function WhatsAppBookingModal({
                     }}
                   >
                     <CreditCard size={18} />
-                    <span>{t('bookingModal.payCardBtn')}</span>
+                    <span>
+                      {lang === 'en'
+                        ? `Pay directly (${effectivePriceLabel})`
+                        : lang === 'pt'
+                        ? `Pagar diretamente (${effectivePriceLabel})`
+                        : `Payer directement (${effectivePriceLabel})`}
+                    </span>
                     <ArrowRight size={16} />
                   </button>
                 </div>
@@ -1178,10 +1198,10 @@ export function WhatsAppBookingModal({
                   <Lock size={13} color="#0d9488" />
                   <span>
                     {lang === 'en'
-                      ? `Consultation (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}) • Direct card payment or on WhatsApp`
+                      ? `Selected amount (${effectivePriceLabel}) • Direct card payment or on WhatsApp`
                       : lang === 'pt'
-                      ? `Consulta (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}) • Pagamento por cartão ou WhatsApp`
-                      : `Consultation (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}) • Règlement direct par carte bancaire ou sur WhatsApp`}
+                      ? `Valor selecionado (${effectivePriceLabel}) • Pagamento por cartão ou WhatsApp`
+                      : `Montant sélectionné (${effectivePriceLabel}) • Règlement direct par carte bancaire ou sur WhatsApp`}
                   </span>
                 </div>
               </div>

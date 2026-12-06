@@ -262,6 +262,7 @@ export function PaymentConfirmationModal({
                 <span style={{ fontSize: '0.68rem', fontWeight: '800', padding: '3px 6px', borderRadius: '4px', backgroundColor: '#e2e8f0', color: '#1e293b' }}>CB</span>
                 <span style={{ fontSize: '0.68rem', fontWeight: '800', padding: '3px 6px', borderRadius: '4px', backgroundColor: '#e0e7ff', color: '#1e40af' }}>VISA</span>
                 <span style={{ fontSize: '0.68rem', fontWeight: '800', padding: '3px 6px', borderRadius: '4px', backgroundColor: '#ffedd5', color: '#c2410c' }}>MASTERCARD</span>
+                <span style={{ fontSize: '0.68rem', fontWeight: '800', padding: '3px 6px', borderRadius: '4px', backgroundColor: '#ccfbf1', color: '#0f766e' }}>PIX</span>
               </div>
             </div>
           </div>

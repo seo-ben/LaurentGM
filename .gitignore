@@ -27,3 +27,7 @@ yarn-error.log*
 # Temporary downloads / scrape dumps
 laurentmanouaba.pro_*/
 
+# Server API (already live on server, never push to git)
+public/api/
+api/
+
