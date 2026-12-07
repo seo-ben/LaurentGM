@@ -42,7 +42,12 @@ const STORAGE_KEY_REALISATIONS = 'lgm_realisations_data';
 const STORAGE_KEY_PRICING = 'lgm_pricing_data';
 const STORAGE_KEY_STRIPE = 'lgm_stripe_config';
 const STORAGE_KEY_BLOGS = 'lgm_blogs_data';
+const STORAGE_KEY_APPOINTMENTS = 'lgm_appointments_data';
+const STORAGE_KEY_BLOCKED_SLOTS = 'lgm_blocked_slots_data';
 const STORAGE_KEY_CLOUDINARY = 'lgm_cloudinary_config';
+
+export const BOOKING_TIME_SLOTS = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];
+export const PENDING_HOLD_MS = 15 * 60 * 1000; // 15 minutes de blocage temporaire avant libération auto
 const STORAGE_KEY_UPDATED_AT = 'lgm_data_updated_at';
 
 export const DEFAULT_PRICING = {
@@ -87,6 +92,14 @@ if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
         }
         if (updatedAt) localStorage.setItem(STORAGE_KEY_UPDATED_AT, updatedAt.toString());
         window.dispatchEvent(new CustomEvent('lgm_blogs_updated', { detail: data }));
+      } else if (type === 'appointments' && Array.isArray(data)) {
+        localStorage.setItem(STORAGE_KEY_APPOINTMENTS, JSON.stringify(data));
+        if (updatedAt) localStorage.setItem(STORAGE_KEY_UPDATED_AT, updatedAt.toString());
+        window.dispatchEvent(new CustomEvent('lgm_appointments_updated', { detail: data }));
+      } else if (type === 'blockedSlots' && Array.isArray(data)) {
+        localStorage.setItem(STORAGE_KEY_BLOCKED_SLOTS, JSON.stringify(data));
+        if (updatedAt) localStorage.setItem(STORAGE_KEY_UPDATED_AT, updatedAt.toString());
+        window.dispatchEvent(new CustomEvent('lgm_appointments_updated', { detail: data }));
       }
     };
   } catch (e) {}
@@ -124,6 +137,9 @@ if (typeof window !== 'undefined') {
         const parsed = e.newValue ? JSON.parse(e.newValue) : null;
         window.dispatchEvent(new CustomEvent('lgm_blogs_updated', { detail: parsed }));
       } catch (err) {}
+    }
+    if (e.key === STORAGE_KEY_APPOINTMENTS || e.key === STORAGE_KEY_BLOCKED_SLOTS) {
+      window.dispatchEvent(new CustomEvent('lgm_appointments_updated'));
     }
   });
 }
@@ -233,6 +249,33 @@ export async function syncRemoteData() {
           window.dispatchEvent(new CustomEvent('lgm_blogs_updated', { detail: data.blogs }));
           if (broadcastChannel) {
             broadcastChannel.postMessage({ type: 'blogs', data: data.blogs, updatedAt: serverTime });
+          }
+          hasChanges = true;
+        }
+      }
+
+      // Synchronisation des rendez-vous & créneaux bloqués
+      if (Array.isArray(data.appointments)) {
+        const localRaw = localStorage.getItem(STORAGE_KEY_APPOINTMENTS);
+        const serverRaw = JSON.stringify(data.appointments);
+        if (localRaw !== serverRaw) {
+          localStorage.setItem(STORAGE_KEY_APPOINTMENTS, serverRaw);
+          window.dispatchEvent(new CustomEvent('lgm_appointments_updated', { detail: data.appointments }));
+          if (broadcastChannel) {
+            broadcastChannel.postMessage({ type: 'appointments', data: data.appointments, updatedAt: serverTime });
+          }
+          hasChanges = true;
+        }
+      }
+
+      if (Array.isArray(data.blockedSlots)) {
+        const localRaw = localStorage.getItem(STORAGE_KEY_BLOCKED_SLOTS);
+        const serverRaw = JSON.stringify(data.blockedSlots);
+        if (localRaw !== serverRaw) {
+          localStorage.setItem(STORAGE_KEY_BLOCKED_SLOTS, serverRaw);
+          window.dispatchEvent(new CustomEvent('lgm_appointments_updated', { detail: data.blockedSlots }));
+          if (broadcastChannel) {
+            broadcastChannel.postMessage({ type: 'blockedSlots', data: data.blockedSlots, updatedAt: serverTime });
           }
           hasChanges = true;
         }
@@ -551,4 +594,134 @@ export async function resetStoredBlogs() {
     console.error('Erreur réinitialisation blogs:', err);
     return false;
   }
+}
+
+/**
+ * ==============================================================================
+ * GESTION DES RENDEZ-VOUS & CRÉNEAUX BLOQUÉS (ANTI-DOUBLE RÉSERVATION)
+ * ==============================================================================
+ */
+export function isAppointmentActive(apt, now = Date.now()) {
+  if (!apt) return false;
+  if (apt.status === 'confirmed') return true;
+  if (apt.status === 'pending') {
+    const created = Number(apt.createdAtMs || 0);
+    return (now - created) < PENDING_HOLD_MS;
+  }
+  return false;
+}
+
+export function getStoredAppointments() {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_APPOINTMENTS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+export function getStoredBlockedSlots() {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_BLOCKED_SLOTS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+export async function saveStoredAppointments(appointments) {
+  if (typeof window === 'undefined') return false;
+  try {
+    const now = Date.now();
+    localStorage.setItem(STORAGE_KEY_UPDATED_AT, now.toString());
+    localStorage.setItem(STORAGE_KEY_APPOINTMENTS, JSON.stringify(appointments));
+    window.dispatchEvent(new CustomEvent('lgm_appointments_updated', { detail: appointments }));
+    if (broadcastChannel) {
+      broadcastChannel.postMessage({ type: 'appointments', data: appointments, updatedAt: now });
+    }
+    return await syncToServer({ appointments });
+  } catch (err) {
+    console.error('Erreur sauvegarde rendez-vous:', err);
+    return false;
+  }
+}
+
+export async function saveStoredBlockedSlots(blockedSlots) {
+  if (typeof window === 'undefined') return false;
+  try {
+    const now = Date.now();
+    localStorage.setItem(STORAGE_KEY_UPDATED_AT, now.toString());
+    localStorage.setItem(STORAGE_KEY_BLOCKED_SLOTS, JSON.stringify(blockedSlots));
+    window.dispatchEvent(new CustomEvent('lgm_appointments_updated', { detail: blockedSlots }));
+    if (broadcastChannel) {
+      broadcastChannel.postMessage({ type: 'blockedSlots', data: blockedSlots, updatedAt: now });
+    }
+    return await syncToServer({ blockedSlots });
+  } catch (err) {
+    console.error('Erreur sauvegarde créneaux bloqués:', err);
+    return false;
+  }
+}
+
+export function isSlotUnavailable(dateStr, timeStr, appointments = getStoredAppointments(), blockedSlots = getStoredBlockedSlots()) {
+  if (!dateStr || !timeStr) return false;
+  if (blockedSlots.includes(`${dateStr}|ALL`) || blockedSlots.includes(`${dateStr}|${timeStr}`)) {
+    return true;
+  }
+  const now = Date.now();
+  return appointments.some(
+    (apt) => apt.date === dateStr && apt.time === timeStr && isAppointmentActive(apt, now)
+  );
+}
+
+export async function reserveAppointmentSlot({ date, time, name, company, phone, subject, note, price }) {
+  const current = getStoredAppointments().filter((apt) => isAppointmentActive(apt));
+  const blocked = getStoredBlockedSlots();
+  if (isSlotUnavailable(date, time, current, blocked)) {
+    return { ok: false, reason: 'unavailable' };
+  }
+  const newApt = {
+    id: `apt-${Date.now()}`,
+    date,
+    time,
+    name: name || '',
+    company: company || '',
+    phone: phone || '',
+    subject: subject || '',
+    note: note || '',
+    price: price || 90,
+    status: 'pending',
+    createdAtMs: Date.now(),
+    createdAt: new Date().toISOString()
+  };
+  const updated = [newApt, ...current];
+  await saveStoredAppointments(updated);
+  return { ok: true, appointment: newApt };
+}
+
+export async function confirmStoredAppointment(id) {
+  const updated = getStoredAppointments().map((apt) =>
+    apt.id === id ? { ...apt, status: 'confirmed' } : apt
+  );
+  return await saveStoredAppointments(updated);
+}
+
+export async function releaseStoredAppointment(id) {
+  const updated = getStoredAppointments().filter((apt) => apt.id !== id);
+  return await saveStoredAppointments(updated);
+}
+
+export async function toggleBlockedSlot(dateStr, timeStr = 'ALL') {
+  const key = `${dateStr}|${timeStr}`;
+  const current = getStoredBlockedSlots();
+  const updated = current.includes(key)
+    ? current.filter((item) => item !== key)
+    : [...current, key];
+  return await saveStoredBlockedSlots(updated);
 }

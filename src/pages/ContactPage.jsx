@@ -1,9 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Phone, Mail, MapPin, Calendar, ExternalLink, ShieldCheck, CreditCard } from 'lucide-react';
+import { Phone, Mail, MapPin, Calendar, Clock, ExternalLink, ShieldCheck, CreditCard } from 'lucide-react';
 import { CONTACT_INFO } from '../data/content';
 import { LinkedinIcon, FacebookIcon, TwitterXIcon, WhatsappIcon } from '../components/SocialIcons';
 import { getStripeConfig } from '../utils/stripeConfig';
-import { getStoredPricing } from '../utils/slidesStorage';
+import {
+  getStoredPricing,
+  BOOKING_TIME_SLOTS,
+  getStoredAppointments,
+  getStoredBlockedSlots,
+  isSlotUnavailable,
+  reserveAppointmentSlot
+} from '../utils/slidesStorage';
 import { PaymentConfirmationModal } from '../components/PaymentConfirmationModal';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -12,14 +19,23 @@ export function ContactPage({ prefillData = null }) {
   const [stripeConfig, setStripeConfig] = useState(() => getStripeConfig());
   const [pricing, setPricing] = useState(() => getStoredPricing());
 
+  const [appointments, setAppointments] = useState(() => getStoredAppointments());
+  const [blockedSlots, setBlockedSlots] = useState(() => getStoredBlockedSlots());
+
   useEffect(() => {
     const refreshPricing = () => setPricing(getStoredPricing());
     const refreshStripe = () => setStripeConfig(getStripeConfig());
+    const refreshAppointments = () => {
+      setAppointments(getStoredAppointments());
+      setBlockedSlots(getStoredBlockedSlots());
+    };
     window.addEventListener('lgm_pricing_updated', refreshPricing);
     window.addEventListener('lgm_stripe_updated', refreshStripe);
+    window.addEventListener('lgm_appointments_updated', refreshAppointments);
     return () => {
       window.removeEventListener('lgm_pricing_updated', refreshPricing);
       window.removeEventListener('lgm_stripe_updated', refreshStripe);
+      window.removeEventListener('lgm_appointments_updated', refreshAppointments);
     };
   }, []);
 
@@ -135,20 +151,58 @@ export function ContactPage({ prefillData = null }) {
     }
   ];
 
-  const defaultSlot = isEn
-    ? "This week — Afternoon (2 PM - 6 PM GMT)"
-    : isPt
-    ? "Esta semana — Tarde (14h - 18h GMT)"
-    : "Cette semaine - Après-midi (14h-18h GMT)";
+  const getTodayLocalStr = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+  const todayStr = getTodayLocalStr();
 
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
   const [phone, setPhone] = useState('');
   const [selectedSubjectId, setSelectedSubjectId] = useState('cadrage');
-  const [slot, setSlot] = useState(defaultSlot);
+  const [selectedDate, setSelectedDate] = useState(todayStr);
+  const [selectedTime, setSelectedTime] = useState(() => {
+    const initialApts = getStoredAppointments();
+    const initialBlocked = getStoredBlockedSlots();
+    return BOOKING_TIME_SLOTS.find((tSlot) => !isSlotUnavailable(todayStr, tSlot, initialApts, initialBlocked)) || '';
+  });
+  const [slotError, setSlotError] = useState('');
+  const [isReserving, setIsReserving] = useState(false);
   const [note, setNote] = useState('');
   const [rgpdConsent, setRgpdConsent] = useState(true);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
+
+  // Si la date change ou un créneau devient pris, ajuster l'heure sélectionnée si besoin
+  useEffect(() => {
+    if (selectedTime && isSlotUnavailable(selectedDate, selectedTime, appointments, blockedSlots)) {
+      const nextFree = BOOKING_TIME_SLOTS.find((tSlot) => !isSlotUnavailable(selectedDate, tSlot, appointments, blockedSlots)) || '';
+      setSelectedTime(nextFree);
+    }
+  }, [selectedDate, selectedTime, appointments, blockedSlots]);
+
+  const formatDateDisplay = (dateStr) => {
+    if (!dateStr) return '';
+    try {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString(isEn ? 'en-US' : isPt ? 'pt-BR' : 'fr-FR', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    } catch {
+      return dateStr;
+    }
+  };
+
+  const slot = selectedDate && selectedTime
+    ? `${formatDateDisplay(selectedDate)} — ${selectedTime} GMT`
+    : '';
 
   // Pré-remplir automatiquement le formulaire quand on arrive depuis un bouton (Tarifs, Services, Blog, etc.)
   useEffect(() => {
@@ -194,17 +248,46 @@ export function ContactPage({ prefillData = null }) {
     selectedOption.isAnnual ? (isEn ? '/yr' : isPt ? '/ano' : '/an') : ''
   );
 
-  const handleOpenPayment = (e) => {
+  const handleOpenPayment = async (e) => {
     e.preventDefault();
+    setSlotError('');
+    if (!selectedDate || !selectedTime) {
+      setSlotError(
+        isEn
+          ? 'Please select an available date and time slot.'
+          : isPt
+          ? 'Por favor, selecione uma data e um horário disponível.'
+          : 'Veuillez sélectionner une date et une heure disponible.'
+      );
+      return;
+    }
+    setIsReserving(true);
+    const res = await reserveAppointmentSlot({
+      date: selectedDate,
+      time: selectedTime,
+      name,
+      company,
+      phone,
+      subject: selectedOption.label,
+      note,
+      price: selectedPrice
+    });
+    setIsReserving(false);
+    if (!res.ok) {
+      setAppointments(getStoredAppointments());
+      setBlockedSlots(getStoredBlockedSlots());
+      setSlotError(
+        isEn
+          ? 'This time slot has just been booked. Please select another hour.'
+          : isPt
+          ? 'Este horário acabou de ser reservado. Por favor, escolha outro.'
+          : 'Ce créneau vient d’être réservé. Veuillez choisir une autre heure.'
+      );
+      return;
+    }
+    setAppointments(getStoredAppointments());
     setShowPaymentModal(true);
   };
-
-  const slotOptions = [
-    { value: t('bookingModal.slotMorning') || "Dès demain — Matinée (9h - 12h GMT)", label: t('bookingModal.slotMorning') || "Dès demain — Matinée (9h - 12h GMT)" },
-    { value: t('bookingModal.slotAfternoon') || "Cette semaine — Après-midi (14h - 18h GMT)", label: t('bookingModal.slotAfternoon') || "Cette semaine — Après-midi (14h - 18h GMT)" },
-    { value: t('bookingModal.slotEvening') || "Cette semaine — En soirée (18h - 20h GMT)", label: t('bookingModal.slotEvening') || "Cette semaine — En soirée (18h - 20h GMT)" },
-    { value: t('bookingModal.slotFlexible') || "Créneau flexible selon disponibilités du cabinet", label: t('bookingModal.slotFlexible') || "Créneau flexible selon disponibilités du cabinet" }
-  ];
 
   return (
     <div>
@@ -348,27 +431,102 @@ export function ContactPage({ prefillData = null }) {
 
                   <div>
                     <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: '700', marginBottom: '6px' }}>
-                      {t('bookingModal.slotLabel')}
+                      {isEn ? 'Appointment Date *' : isPt ? 'Data da Consulta *' : 'Date du rendez-vous *'}
                     </label>
-                    <select
-                      value={slot}
-                      onChange={(e) => setSlot(e.target.value)}
+                    <input
+                      type="date"
+                      required
+                      min={todayStr}
+                      value={selectedDate}
+                      onChange={(e) => {
+                        setSelectedDate(e.target.value);
+                        setSlotError('');
+                      }}
                       style={{
                         width: '100%',
-                        padding: '12px 14px',
+                        padding: '11px 14px',
                         borderRadius: 'var(--radius-md)',
                         border: '1px solid var(--border-subtle)',
                         fontSize: '0.92rem',
                         backgroundColor: '#ffffff'
                       }}
-                    >
-                      {slotOptions.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </select>
+                    />
                   </div>
+                </div>
+
+                {/* Sélection de l'heure exacte (blocage anti-doublon) */}
+                <div>
+                  <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.84rem', fontWeight: '700', marginBottom: '8px' }}>
+                    <span>
+                      {isEn ? 'Available Time Slots (GMT) *' : isPt ? 'Horários Disponíveis (GMT) *' : 'Heure du rendez-vous (GMT) *'}
+                    </span>
+                    <span style={{ fontSize: '0.75rem', fontWeight: '600', color: '#64748b' }}>
+                      {isEn ? 'Real-time availability' : isPt ? 'Disponibilidade em tempo real' : 'Disponibilité en temps réel'}
+                    </span>
+                  </label>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))',
+                      gap: '8px'
+                    }}
+                  >
+                    {BOOKING_TIME_SLOTS.map((timeStr) => {
+                      const unavailable = isSlotUnavailable(selectedDate, timeStr, appointments, blockedSlots);
+                      const isSelected = !unavailable && selectedTime === timeStr;
+                      return (
+                        <button
+                          key={timeStr}
+                          type="button"
+                          disabled={unavailable}
+                          onClick={() => {
+                            setSelectedTime(timeStr);
+                            setSlotError('');
+                          }}
+                          style={{
+                            padding: '10px 8px',
+                            borderRadius: '10px',
+                            border: isSelected
+                              ? '1.5px solid #0d9488'
+                              : unavailable
+                              ? '1px solid #e2e8f0'
+                              : '1px solid #cbd5e1',
+                            backgroundColor: isSelected
+                              ? '#0d9488'
+                              : unavailable
+                              ? '#f1f5f9'
+                              : '#ffffff',
+                            color: isSelected
+                              ? '#ffffff'
+                              : unavailable
+                              ? '#94a3b8'
+                              : '#0f172a',
+                            fontWeight: '700',
+                            fontSize: '0.86rem',
+                            cursor: unavailable ? 'not-allowed' : 'pointer',
+                            textDecoration: unavailable ? 'line-through' : 'none',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            gap: '2px',
+                            transition: 'all 0.15s ease'
+                          }}
+                        >
+                          <span>{timeStr}</span>
+                          {unavailable && (
+                            <span style={{ fontSize: '0.65rem', fontWeight: '600', textDecoration: 'none' }}>
+                              {isEn ? 'Booked' : isPt ? 'Ocupado' : 'Réservé'}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {slotError && (
+                    <p style={{ margin: '8px 0 0 0', fontSize: '0.82rem', color: '#dc2626', fontWeight: '700' }}>
+                      {slotError}
+                    </p>
+                  )}
                 </div>
 
                 <div>

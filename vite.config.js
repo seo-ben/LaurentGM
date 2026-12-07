@@ -111,6 +111,14 @@ function lgmBackendSyncPlugin() {
                   }
                 }
 
+                if (Array.isArray(payload.appointments)) {
+                  currentData.appointments = payload.appointments;
+                }
+
+                if (Array.isArray(payload.blockedSlots)) {
+                  currentData.blockedSlots = payload.blockedSlots;
+                }
+
                 currentData.updatedAt = new Date().toISOString();
 
                 fs.writeFileSync(dataFilePath, JSON.stringify(currentData, null, 2), 'utf-8');

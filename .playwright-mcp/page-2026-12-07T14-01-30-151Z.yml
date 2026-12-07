@@ -1,0 +1,691 @@
+- generic [ref=e2]:
+  - dialog "Choose your language" [ref=e3]:
+    - generic [ref=e4]:
+      - heading "Choose your language" [level=1] [ref=e5]
+      - paragraph [ref=e6]: Select your preferred language to continue
+      - generic [ref=e7]:
+        - button "Français" [ref=e8] [cursor=pointer]
+        - button "English" [ref=e17] [cursor=pointer]
+        - button "Português" [ref=e28] [cursor=pointer]
+  - generic [ref=e44]:
+    - banner [ref=e45]:
+      - generic [ref=e46]:
+        - link "Brasil·É Brasil·É ÉCOLE DE PORTUGAIS & MOBILITÉ AU BRÉSIL" [ref=e47] [cursor=pointer]:
+          - /url: /
+          - img "Brasil·É" [ref=e49]
+          - generic [ref=e50]:
+            - generic [ref=e51]: Brasil·É
+            - generic [ref=e52]: ÉCOLE DE PORTUGAIS & MOBILITÉ AU BRÉSIL
+        - generic [ref=e53]:
+          - link "Our Programs" [ref=e54] [cursor=pointer]:
+            - /url: /#formations
+          - link "How it works" [ref=e55] [cursor=pointer]:
+            - /url: /#schema
+          - link "Universities" [ref=e56] [cursor=pointer]:
+            - /url: /#partenaires
+          - link "Sign In" [ref=e57] [cursor=pointer]:
+            - /url: /connexion
+          - button "Start My Application" [ref=e58] [cursor=pointer]
+        - text: 
+    - generic [ref=e59]:
+      - generic [ref=e60]:
+        - heading [level=1] [ref=e61]:
+          - text: The leading academy to learn Portuguese and
+          - generic [ref=e62]: Brazilian culture
+        - generic [ref=e65]:
+          - generic [ref=e66]:
+            - generic [aria-hidden] [ref=e67]: 
+            - textbox "What is your study goal? (Level, visa...)" [ref=e68]
+          - button "Find My Program " [ref=e69] [cursor=pointer]:
+            - generic [ref=e70]: Find My Program
+            - generic [ref=e71]: 
+        - generic [ref=e72]:
+          - button " Level A1 (Online)" [ref=e73] [cursor=pointer]:
+            - generic [ref=e74]: 
+            - generic [ref=e76]: Level A1 (Online)
+          - button " Level A1 (In Brazil)" [ref=e77] [cursor=pointer]:
+            - generic [ref=e78]: 
+            - generic [ref=e80]: Level A1 (In Brazil)
+          - button " Level A2 (In Brazil)" [ref=e81] [cursor=pointer]:
+            - generic [ref=e82]: 
+            - generic [ref=e84]: Level A2 (In Brazil)
+          - button " CELPE-Bras Diploma" [ref=e85] [cursor=pointer]:
+            - generic [ref=e86]: 
+            - generic [ref=e88]: CELPE-Bras Diploma
+          - button " Brasília Campus" [ref=e89] [cursor=pointer]:
+            - generic [ref=e90]: 
+            - generic [ref=e92]: Brasília Campus
+      - link "Explore our programs" [ref=e93] [cursor=pointer]:
+        - /url: "#formations"
+        - generic [ref=e95]: 
+    - generic [ref=e103]:
+      - generic [ref=e105]:
+        - heading "Linguistic & Cultural Immersion" [level=2] [ref=e106]:
+          - generic [ref=e107]: Linguistic
+          - generic [ref=e108]:
+            - generic [ref=e109]: "&"
+            - text: Cultural Immersion
+        - paragraph [ref=e110]:
+          - text: Learn Portuguese in
+          - strong [ref=e111]: Brasília
+          - text: or
+          - strong [ref=e112]: São Paulo
+          - text: through full immersion with native teachers and authentic local life.
+        - button "Choose Immersion in Brazil " [ref=e117] [cursor=pointer]:
+          - generic [ref=e118]: Choose Immersion in Brazil
+          - generic [ref=e119]: 
+      - generic:
+        - generic:
+          - heading "Portuguese Courses & Live Online Classes" [level=2]:
+            - generic: Portuguese Courses
+            - generic:
+              - generic: "&"
+              - text: Live Online Classes
+          - paragraph:
+            - text: Master the fundamentals of Brazilian Portuguese from home in
+            - strong: Africa
+            - text: with our native teachers in live video classes.
+          - generic:
+            - button "Start Online Courses ":
+              - generic: Start Online Courses
+              - generic: 
+      - generic:
+        - generic:
+          - heading "CELPE-Bras Diploma & University Pathway" [level=2]:
+            - generic: CELPE-Bras Diploma
+            - generic:
+              - generic: "&"
+              - text: University Pathway
+          - paragraph:
+            - text: Academic preparation in
+            - strong: Brazil
+            - text: to pass the official state exam and enter our
+            - strong: partner universities
+            - text: .
+          - generic:
+            - button "Apply for University Pathway ":
+              - generic: Apply for University Pathway
+              - generic: 
+    - generic [ref=e121]:
+      - generic [ref=e122]:
+        - heading "From your home country to your first semester in Brazil" [level=2] [ref=e123]
+        - paragraph [ref=e124]: A clear, fast, and secure 4-step admission and student mobility process.
+      - generic [ref=e125]:
+        - generic [ref=e126] [cursor=pointer]:
+          - generic [ref=e127]:
+            - generic [ref=e128]: "01"
+            - generic [ref=e129]:
+              - heading "Application & Program Selection" [level=3] [ref=e130]
+              - paragraph [ref=e131]: Select your study track (in-person in Brazil or online) and validate your application.
+          - generic [ref=e132]:
+            - generic [ref=e133]: Online • Free & Immediate
+            - generic [aria-hidden] [ref=e134]: ↗
+        - generic:
+          - generic:
+            - generic: "02"
+            - generic:
+              - heading "Official Certificate within 48h" [level=3]
+              - paragraph: Certified enrollment certificate issued by our academic office in Brasília.
+          - generic:
+            - generic: MEC / INEP Standards • Consulate Approved
+            - generic [aria-hidden]: ↗
+        - generic:
+          - generic:
+            - generic: "03"
+            - generic:
+              - heading "VITEM IV Visa & 85% Guarantee" [level=3]
+              - paragraph: Secure consulate visa filing backed by a written 85% refund clause in case of refusal.
+          - generic:
+            - generic: 85% Guarantee • Visa Support
+            - generic [aria-hidden]: ↗
+        - generic:
+          - generic:
+            - generic: "04"
+            - generic:
+              - heading "Arrival, Housing & Start in Brazil" [level=3]
+              - paragraph: Airport pickup in Brasília or São Paulo, CPF registration, housing and first classes.
+          - generic:
+            - generic: Brasília / SP • Guaranteed Welcome
+            - generic [aria-hidden]: ↗
+    - generic [ref=e136]:
+      - generic [ref=e137]:
+        - heading "Brazilian academic excellence within your reach" [level=2] [ref=e138]
+        - paragraph [ref=e139]:
+          - text: Brasil·É rigorously prepares students to pass the official
+          - strong [ref=e140]: CELPE-Bras
+          - text: exam, the state certificate that opens the doors to federal and state universities in Brazil without taking the local entrance exam.
+      - generic [ref=e141]:
+        - generic [ref=e142]:
+          - generic [ref=e143]:
+            - generic [ref=e144]: UnB
+            - generic [ref=e146]:
+              - generic [ref=e147]: 
+              - generic [ref=e148]: Brasília
+          - generic [ref=e149]:
+            - heading "Universidade de Brasília" [level=3] [ref=e150]
+            - generic [ref=e151]: Federal University of Brasília
+          - generic [ref=e152]:
+            - generic [ref=e153]:
+              - generic [ref=e154]: 
+              - generic [ref=e155]: Oscar Niemeyer Campus • Direct CELPE-Bras admission
+            - button "CELPE-Bras Eligibility " [ref=e156] [cursor=pointer]:
+              - generic [ref=e157]: CELPE-Bras Eligibility
+              - generic [ref=e158]: 
+        - generic [ref=e159]:
+          - generic [ref=e160]:
+            - generic [ref=e161]: USP
+            - generic [ref=e163]:
+              - generic [ref=e164]: 
+              - generic [ref=e165]: São Paulo
+          - generic [ref=e166]:
+            - heading "Universidade de São Paulo" [level=3] [ref=e167]
+            - generic [ref=e168]: University of São Paulo
+          - generic [ref=e169]:
+            - generic [ref=e170]:
+              - generic [ref=e171]: 
+              - generic [ref=e172]: "#1 leader in research and academic innovation in Latin America"
+            - button "CELPE-Bras Eligibility " [ref=e173] [cursor=pointer]:
+              - generic [ref=e174]: CELPE-Bras Eligibility
+              - generic [ref=e175]: 
+        - generic [ref=e176]:
+          - generic [ref=e177]:
+            - generic [ref=e178]: UNICAMP
+            - generic [ref=e180]:
+              - generic [ref=e181]: 
+              - generic [ref=e182]: Campinas
+          - generic [ref=e183]:
+            - heading "Univ. Estadual de Campinas" [level=3] [ref=e184]
+            - generic [ref=e185]: State University of Campinas
+          - generic [ref=e186]:
+            - generic [ref=e187]:
+              - generic [ref=e188]: 
+              - generic [ref=e189]: Accounts for 15% of all tech patents and research in Brazil
+            - button "CELPE-Bras Eligibility " [ref=e190] [cursor=pointer]:
+              - generic [ref=e191]: CELPE-Bras Eligibility
+              - generic [ref=e192]: 
+        - generic [ref=e193]:
+          - generic [ref=e194]:
+            - generic [ref=e195]: UFRJ
+            - generic [ref=e197]:
+              - generic [ref=e198]: 
+              - generic [ref=e199]: Rio de Janeiro
+          - generic [ref=e200]:
+            - heading "Univ. Federal do Rio de Janeiro" [level=3] [ref=e201]
+            - generic [ref=e202]: Federal University of Rio de Janeiro
+          - generic [ref=e203]:
+            - generic [ref=e204]:
+              - generic [ref=e205]: 
+              - generic [ref=e206]: Oldest and most prestigious federal institution in Brazil
+            - button "CELPE-Bras Eligibility " [ref=e207] [cursor=pointer]:
+              - generic [ref=e208]: CELPE-Bras Eligibility
+              - generic [ref=e209]: 
+        - generic [ref=e210]:
+          - generic [ref=e211]:
+            - generic [ref=e212]: UFMG
+            - generic [ref=e214]:
+              - generic [ref=e215]: 
+              - generic [ref=e216]: Belo Horizonte
+          - generic [ref=e217]:
+            - heading "Univ. Federal de Minas Gerais" [level=3] [ref=e218]
+            - generic [ref=e219]: Federal University of Minas Gerais
+          - generic [ref=e220]:
+            - generic [ref=e221]:
+              - generic [ref=e222]: 
+              - generic [ref=e223]: 8.7 million m² campus of excellence in Pampulha
+            - button "CELPE-Bras Eligibility " [ref=e224] [cursor=pointer]:
+              - generic [ref=e225]: CELPE-Bras Eligibility
+              - generic [ref=e226]: 
+        - generic [ref=e227]:
+          - generic [ref=e228]:
+            - generic [ref=e229]: UFRGS
+            - generic [ref=e231]:
+              - generic [ref=e232]: 
+              - generic [ref=e233]: Porto Alegre
+          - generic [ref=e234]:
+            - heading "Univ. Federal do Rio Grande do Sul" [level=3] [ref=e235]
+            - generic [ref=e236]: Federal University of Rio Grande do Sul
+          - generic [ref=e237]:
+            - generic [ref=e238]:
+              - generic [ref=e239]: 
+              - generic [ref=e240]: Leading technological university hub in Southern Brazil
+            - button "CELPE-Bras Eligibility " [ref=e241] [cursor=pointer]:
+              - generic [ref=e242]: CELPE-Bras Eligibility
+              - generic [ref=e243]: 
+    - generic [ref=e246]:
+      - generic [ref=e247]:
+        - heading "How it works" [level=2] [ref=e248]
+        - paragraph [ref=e249]: A clear visual diagram of every stage, decision branch, and guarantee from application to campus.
+      - generic [ref=e250]:
+        - generic [ref=e252]:
+          - generic [ref=e253]:
+            - generic [ref=e254]:
+              - generic [ref=e255]: "01"
+              - generic [ref=e256]: 
+            - generic [ref=e258]:
+              - heading "Inscription & Dossier en Ligne" [level=3] [ref=e259]
+              - paragraph [ref=e260]: Création de votre espace étudiant, choix du niveau CECRL (A1 à B2) et de votre objet d’étude.
+          - generic [ref=e265]:
+            - generic [ref=e266]: "Niveau A1 : Accès direct"
+            - generic [ref=e269]: "Niveaux A2 / B1 / B2 : Justificatif du niveau précédent"
+        - generic [ref=e276]:
+          - generic [ref=e277]:
+            - generic [ref=e278]:
+              - generic [ref=e279]: "02"
+              - generic [ref=e280]: 
+            - generic [ref=e282]:
+              - heading "Choix du Parcours & Visa" [level=3] [ref=e283]
+              - paragraph [ref=e284]: Sélectionnez la formule adaptée à votre projet académique ou professionnel au Brésil.
+          - generic [ref=e289]:
+            - generic [ref=e290]: Présentiel Brésil — Visa VITEM IV
+            - generic [ref=e293]: Présentiel Brésil — Visa Visiteur
+            - generic [ref=e296]: 100 % En Ligne depuis votre pays
+        - generic [ref=e303]:
+          - generic [ref=e304]:
+            - generic [ref=e305]:
+              - generic [ref=e306]: "03"
+              - generic [ref=e307]: 
+            - generic [ref=e309]:
+              - heading "Frais de Service & Scolarité" [level=3] [ref=e310]
+              - paragraph [ref=e311]: Paiement sécurisé par carte bancaire ou virement avec reçus officiels PDF immédiats.
+          - generic [ref=e316]:
+            - generic [ref=e317]: Frais de Service (Plateforme & Démarches)
+            - generic [ref=e320]: "Scolarité : Comptant (1 fois) ou 3 Tranches"
+        - generic [ref=e327]:
+          - generic [ref=e328]:
+            - generic [ref=e329]:
+              - generic [ref=e330]: "04"
+              - generic [ref=e331]: 
+            - generic [ref=e333]:
+              - heading "Documents Officiels & Consulat" [level=3] [ref=e334]
+              - paragraph [ref=e335]: L’école délivre vos attestations officielles et suit votre demande de visa étape par étape.
+          - generic [ref=e340]:
+            - generic [ref=e341]: Visa Accordé → Départ & Cours au Brésil
+            - generic [ref=e344]: Visa Refusé → Garantie 85 % remboursés sous 14 jours
+        - generic [ref=e351]:
+          - generic [ref=e352]:
+            - generic [ref=e353]:
+              - generic [ref=e354]: "05"
+              - generic [ref=e355]: 
+            - generic [ref=e357]:
+              - heading "Intégration & Diplôme CELPE-Bras" [level=3] [ref=e358]
+              - paragraph [ref=e359]: Accueil sur campus (logement, CPF, Police Fédérale) et passerelle vers les universités fédérales.
+          - generic [ref=e360]: UnB, USP, UNICAMP, UFRJ, UFMG, UFRGS
+      - button "Start My Application " [ref=e367] [cursor=pointer]:
+        - text: Start My Application
+        - generic [ref=e368]: 
+    - generic [ref=e370]:
+      - generic [ref=e371]:
+        - generic [ref=e372]: 85%
+        - generic [ref=e373]: refunded if your visa is denied
+      - generic [ref=e374]:
+        - heading "The only school that financially secures your study abroad project" [level=3] [ref=e375]
+        - paragraph [ref=e376]: Visa refused by the consulate? 85% of your paid tuition fees are refunded. It is written into your contract.
+        - list [ref=e377]:
+          - listitem [ref=e378]:
+            - generic [ref=e379]: 
+            - generic [ref=e380]: Contractual clause signed upon enrollment
+          - listitem [ref=e381]:
+            - generic [ref=e382]: 
+            - generic [ref=e383]: Bank transfer within 14 business days
+          - listitem [ref=e384]:
+            - generic [ref=e385]: 
+            - generic [ref=e386]: Official consulate-compliant files
+          - listitem [ref=e387]:
+            - generic [ref=e388]: 
+            - generic [ref=e389]: Payment by card
+    - generic [ref=e391]:
+      - generic [ref=e392]:
+        - heading "How we guided their pathways to success" [level=3] [ref=e393]
+        - paragraph [ref=e394]:
+          - text: See how
+          - strong [ref=e395]: Brasil·É
+          - text: structured, managed, and led each student file from their home country all the way to academic integration in Brazil.
+      - generic [ref=e396]:
+        - generic [ref=e397]:
+          - generic [ref=e398]: Onboarded with zero prior Portuguese knowledge. We issued her official certificate for her VITEM IV visa, coordinated airport pickup, housing, and CPF registration in Brasília, and delivered 5 months of daily intensive training up to university placement.
+          - generic [ref=e399]:
+            - generic [ref=e400]: AK
+            - generic [ref=e401]:
+              - generic [ref=e402]: "Case Study: Aminata K."
+              - generic [ref=e403]:
+                - generic [ref=e404]: 
+                - text: "Origin: Senegal (Dakar) → Brasília"
+              - generic [ref=e405]:
+                - generic [ref=e406]: 
+                - text: "Outcome: Admitted to Master’s at University of Brasília (UnB)"
+        - generic [ref=e407]:
+          - generic [ref=e408]: "Designed a tailored hybrid pathway: we first trained him to Level A1 through evening online classes from Abidjan while he completed his degree, then prepared his consulate file—approved on the first appointment—and managed his transition to Level A2 in São Paulo."
+          - generic [ref=e409]:
+            - generic [ref=e410]: JT
+            - generic [ref=e411]:
+              - generic [ref=e412]: "Case Study: Jean-Marc T."
+              - generic [ref=e413]:
+                - generic [ref=e414]: 
+                - text: "Origin: Ivory Coast (Abidjan) → São Paulo"
+              - generic [ref=e415]:
+                - generic [ref=e416]: 
+                - text: "Outcome: Enrolled in Civil Engineering at USP (São Paulo)"
+        - generic [ref=e417]:
+          - generic [ref=e418]: Provided full financial security to his family through our written 85% refund guarantee clause. We supervised his entire consular application until student visa issuance, then guided his intensive preparation for the official MEC state exam.
+          - generic [ref=e419]:
+            - generic [ref=e420]: EM
+            - generic [ref=e421]:
+              - generic [ref=e422]: "Case Study: Emmanuel M."
+              - generic [ref=e423]:
+                - generic [ref=e424]: 
+                - text: "Origin: Cameroon (Douala) → Brazil"
+              - generic [ref=e425]:
+                - generic [ref=e426]: 
+                - text: "Outcome: Official CELPE-Bras State Diploma passed on 1st attempt"
+    - generic [ref=e428]:
+      - generic [ref=e430]:
+        - heading "Frequently Asked Questions" [level=2] [ref=e431]
+        - paragraph [ref=e432]: Everything you need to know to prepare your enrollment, consulate visa application, and departure to Brazil.
+      - generic [ref=e434]:
+        - generic [ref=e435]:
+          - button "What are the requirements to enroll at Brasil·É?" [expanded] [ref=e436] [cursor=pointer]
+          - paragraph [ref=e441]: Enrollment is open to any motivated student wishing to learn Brazilian Portuguese or pursue higher education in Brazil. No prior language level is required to start at Level A1. For the in-person track in Brazil, you must hold a valid passport to apply for a student visa.
+        - button "In how many installments can I pay for my tuition?" [ref=e443] [cursor=pointer]
+        - button "How does the 85% refund guarantee work?" [ref=e448] [cursor=pointer]
+        - button "How fast is the official enrollment certificate issued?" [ref=e453] [cursor=pointer]
+        - button "Does the CELPE-Bras diploma grant access to any university in Brazil?" [ref=e458] [cursor=pointer]
+    - contentinfo [ref=e462]:
+      - generic [ref=e464]:
+        - heading "Start your study project in Brazil today!" [level=2] [ref=e465]
+        - paragraph [ref=e466]: Your official enrollment certificate and visa support delivered.
+        - generic [ref=e467]:
+          - combobox "Indicatif pays WhatsApp" [ref=e469] [cursor=pointer]:
+            - option "🇦🇫 +93 (Afghanistan)"
+            - option "🇿🇦 +27 (Afrique du Sud)"
+            - option "🇦🇱 +355 (Albanie)"
+            - option "🇩🇿 +213 (Algérie)"
+            - option "🇩🇪 +49 (Allemagne)"
+            - option "🇦🇩 +376 (Andorre)"
+            - option "🇦🇴 +244 (Angola)"
+            - option "🇦🇬 +1-268 (Antigua-et-Barbuda)"
+            - option "🇸🇦 +966 (Arabie saoudite)"
+            - option "🇦🇷 +54 (Argentine)"
+            - option "🇦🇲 +374 (Arménie)"
+            - option "🇦🇺 +61 (Australie)"
+            - option "🇦🇹 +43 (Autriche)"
+            - option "🇦🇿 +994 (Azerbaïdjan)"
+            - option "🇧🇸 +1-242 (Bahamas)"
+            - option "🇧🇭 +973 (Bahreïn)"
+            - option "🇧🇩 +880 (Bangladesh)"
+            - option "🇧🇧 +1-246 (Barbade)"
+            - option "🇧🇪 +32 (Belgique)"
+            - option "🇧🇿 +501 (Belize)"
+            - option "🇧🇯 +229 (Bénin)"
+            - option "🇧🇹 +975 (Bhoutan)"
+            - option "🇧🇾 +375 (Biélorussie)"
+            - option "🇲🇲 +95 (Birmanie (Myanmar))"
+            - option "🇧🇴 +591 (Bolivie)"
+            - option "🇧🇦 +387 (Bosnie-Herzégovine)"
+            - option "🇧🇼 +267 (Botswana)"
+            - option "🇧🇷 +55 (Brésil)"
+            - option "🇧🇳 +673 (Brunei)"
+            - option "🇧🇬 +359 (Bulgarie)"
+            - option "🇧🇫 +226 (Burkina Faso)"
+            - option "🇧🇮 +257 (Burundi)"
+            - option "🇰🇭 +855 (Cambodge)"
+            - option "🇨🇲 +237 (Cameroun)"
+            - option "🇨🇦 +1 (Canada)"
+            - option "🇨🇻 +238 (Cap-Vert)"
+            - option "🇨🇫 +236 (Centrafrique)"
+            - option "🇨🇱 +56 (Chili)"
+            - option "🇨🇳 +86 (Chine)"
+            - option "🇨🇾 +357 (Chypre)"
+            - option "🇨🇴 +57 (Colombie)"
+            - option "🇰🇲 +269 (Comores)"
+            - option "🇨🇬 +242 (Congo)"
+            - option "🇨🇩 +243 (RD Congo)"
+            - option "🇰🇵 +850 (Corée du Nord)"
+            - option "🇰🇷 +82 (Corée du Sud)"
+            - option "🇨🇷 +506 (Costa Rica)"
+            - option "🇨🇮 +225 (Côte d'Ivoire)"
+            - option "🇭🇷 +385 (Croatie)"
+            - option "🇨🇺 +53 (Cuba)"
+            - option "🇩🇰 +45 (Danemark)"
+            - option "🇩🇯 +253 (Djibouti)"
+            - option "🇩🇲 +1-767 (Dominique)"
+            - option "🇪🇬 +20 (Égypte)"
+            - option "🇦🇪 +971 (Émirats arabes unis)"
+            - option "🇪🇨 +593 (Équateur)"
+            - option "🇪🇷 +291 (Érythrée)"
+            - option "🇪🇸 +34 (Espagne)"
+            - option "🇪🇪 +372 (Estonie)"
+            - option "🇸🇿 +268 (Eswatini)"
+            - option "🇺🇸 +1 (États-Unis)"
+            - option "🇪🇹 +251 (Éthiopie)"
+            - option "🇫🇯 +679 (Fidji)"
+            - option "🇫🇮 +358 (Finlande)"
+            - option "🇫🇷 +33 (France)"
+            - option "🇬🇦 +241 (Gabon)"
+            - option "🇬🇲 +220 (Gambie)"
+            - option "🇬🇪 +995 (Géorgie)"
+            - option "🇬🇭 +233 (Ghana)"
+            - option "🇬🇷 +30 (Grèce)"
+            - option "🇬🇩 +1-473 (Grenade)"
+            - option "🇬🇹 +502 (Guatemala)"
+            - option "🇬🇳 +224 (Guinée)"
+            - option "🇬🇶 +240 (Guinée équatoriale)"
+            - option "🇬🇼 +245 (Guinée-Bissau)"
+            - option "🇬🇾 +592 (Guyana)"
+            - option "🇭🇹 +509 (Haïti)"
+            - option "🇭🇳 +504 (Honduras)"
+            - option "🇭🇺 +36 (Hongrie)"
+            - option "🇮🇳 +91 (Inde)"
+            - option "🇮🇩 +62 (Indonésie)"
+            - option "🇮🇶 +964 (Irak)"
+            - option "🇮🇷 +98 (Iran)"
+            - option "🇮🇪 +353 (Irlande)"
+            - option "🇮🇸 +354 (Islande)"
+            - option "🇮🇱 +972 (Israël)"
+            - option "🇮🇹 +39 (Italie)"
+            - option "🇯🇲 +1-876 (Jamaïque)"
+            - option "🇯🇵 +81 (Japon)"
+            - option "🇯🇴 +962 (Jordanie)"
+            - option "🇰🇿 +7 (Kazakhstan)"
+            - option "🇰🇪 +254 (Kenya)"
+            - option "🇰🇬 +996 (Kirghizistan)"
+            - option "🇰🇮 +686 (Kiribati)"
+            - option "🇰🇼 +965 (Koweït)"
+            - option "🇱🇦 +856 (Laos)"
+            - option "🇱🇸 +266 (Lesotho)"
+            - option "🇱🇻 +371 (Lettonie)"
+            - option "🇱🇧 +961 (Liban)"
+            - option "🇱🇷 +231 (Liberia)"
+            - option "🇱🇾 +218 (Libye)"
+            - option "🇱🇮 +423 (Liechtenstein)"
+            - option "🇱🇹 +370 (Lituanie)"
+            - option "🇱🇺 +352 (Luxembourg)"
+            - option "🇲🇰 +389 (Macédoine du Nord)"
+            - option "🇲🇬 +261 (Madagascar)"
+            - option "🇲🇾 +60 (Malaisie)"
+            - option "🇲🇼 +265 (Malawi)"
+            - option "🇲🇻 +960 (Maldives)"
+            - option "🇲🇱 +223 (Mali)"
+            - option "🇲🇹 +356 (Malte)"
+            - option "🇲🇦 +212 (Maroc)"
+            - option "🇲🇭 +692 (Îles Marshall)"
+            - option "🇲🇺 +230 (Maurice)"
+            - option "🇲🇷 +222 (Mauritanie)"
+            - option "🇲🇽 +52 (Mexique)"
+            - option "🇫🇲 +691 (Micronésie)"
+            - option "🇲🇩 +373 (Moldavie)"
+            - option "🇲🇨 +377 (Monaco)"
+            - option "🇲🇳 +976 (Mongolie)"
+            - option "🇲🇪 +382 (Monténégro)"
+            - option "🇲🇿 +258 (Mozambique)"
+            - option "🇳🇦 +264 (Namibie)"
+            - option "🇳🇷 +674 (Nauru)"
+            - option "🇳🇵 +977 (Népal)"
+            - option "🇳🇮 +505 (Nicaragua)"
+            - option "🇳🇪 +227 (Niger)"
+            - option "🇳🇬 +234 (Nigeria)"
+            - option "🇳🇴 +47 (Norvège)"
+            - option "🇳🇿 +64 (Nouvelle-Zélande)"
+            - option "🇴🇲 +968 (Oman)"
+            - option "🇺🇬 +256 (Ouganda)"
+            - option "🇺🇿 +998 (Ouzbékistan)"
+            - option "🇵🇰 +92 (Pakistan)"
+            - option "🇵🇼 +680 (Palaos)"
+            - option "🇵🇸 +970 (Palestine)"
+            - option "🇵🇦 +507 (Panama)"
+            - option "🇵🇬 +675 (Papouasie-Nouvelle-Guinée)"
+            - option "🇵🇾 +595 (Paraguay)"
+            - option "🇳🇱 +31 (Pays-Bas)"
+            - option "🇵🇪 +51 (Pérou)"
+            - option "🇵🇭 +63 (Philippines)"
+            - option "🇵🇱 +48 (Pologne)"
+            - option "🇵🇹 +351 (Portugal)"
+            - option "🇶🇦 +974 (Qatar)"
+            - option "🇩🇴 +1-809 (République dominicaine)"
+            - option "🇨🇿 +420 (République tchèque)"
+            - option "🇷🇴 +40 (Roumanie)"
+            - option "🇬🇧 +44 (Royaume-Uni)"
+            - option "🇷🇺 +7 (Russie)"
+            - option "🇷🇼 +250 (Rwanda)"
+            - option "🇰🇳 +1-869 (Saint-Kitts-et-Nevis)"
+            - option "🇱🇨 +1-758 (Sainte-Lucie)"
+            - option "🇸🇲 +378 (Saint-Marin)"
+            - option "🇻🇨 +1-784 (Saint-Vincent-et-les-Grenadines)"
+            - option "🇸🇧 +677 (Îles Salomon)"
+            - option "🇸🇻 +503 (Salvador)"
+            - option "🇼🇸 +685 (Samoa)"
+            - option "🇸🇹 +239 (Sao Tomé-et-Principe)"
+            - option "🇸🇳 +221 (Sénégal)"
+            - option "🇷🇸 +381 (Serbie)"
+            - option "🇸🇨 +248 (Seychelles)"
+            - option "🇸🇱 +232 (Sierra Leone)"
+            - option "🇸🇬 +65 (Singapour)"
+            - option "🇸🇰 +421 (Slovaquie)"
+            - option "🇸🇮 +386 (Slovénie)"
+            - option "🇸🇴 +252 (Somalie)"
+            - option "🇸🇩 +249 (Soudan)"
+            - option "🇸🇸 +211 (Soudan du Sud)"
+            - option "🇱🇰 +94 (Sri Lanka)"
+            - option "🇸🇪 +46 (Suède)"
+            - option "🇨🇭 +41 (Suisse)"
+            - option "🇸🇷 +597 (Suriname)"
+            - option "🇸🇾 +963 (Syrie)"
+            - option "🇹🇯 +992 (Tadjikistan)"
+            - option "🇹🇿 +255 (Tanzanie)"
+            - option "🇹🇩 +235 (Tchad)"
+            - option "🇹🇭 +66 (Thaïlande)"
+            - option "🇹🇱 +670 (Timor oriental)"
+            - option "🇹🇬 +228 (Togo)" [selected]
+            - option "🇹🇴 +676 (Tonga)"
+            - option "🇹🇹 +1-868 (Trinité-et-Tobago)"
+            - option "🇹🇳 +216 (Tunisie)"
+            - option "🇹🇲 +993 (Turkménistan)"
+            - option "🇹🇷 +90 (Turquie)"
+            - option "🇹🇻 +688 (Tuvalu)"
+            - option "🇺🇦 +380 (Ukraine)"
+            - option "🇺🇾 +598 (Uruguay)"
+            - option "🇻🇺 +678 (Vanuatu)"
+            - option "🇻🇦 +379 (Vatican)"
+            - option "🇻🇪 +58 (Venezuela)"
+            - option "🇻🇳 +84 (Viêt Nam)"
+            - option "🇾🇪 +967 (Yémen)"
+            - option "🇿🇲 +260 (Zambie)"
+            - option "🇿🇼 +263 (Zimbabwe)"
+          - textbox "77 123 45 67" [ref=e470]
+          - button " Send My Number" [ref=e471] [cursor=pointer]:
+            - generic [ref=e472]: 
+            - text: Send My Number
+        - generic [ref=e473]:
+          - generic [ref=e474]:
+            - generic [ref=e475]: 
+            - generic [ref=e476]: UnB Brasília
+          - generic [ref=e477]:
+            - generic [ref=e478]: 
+            - generic [ref=e479]: USP São Paulo
+          - generic [ref=e480]:
+            - generic [ref=e481]: 
+            - generic [ref=e482]: MEC / INEP Brasil
+          - generic [ref=e483]:
+            - generic [ref=e484]: 
+            - generic [ref=e485]: CELPE-Bras Officiel
+      - generic [ref=e486]:
+        - generic [ref=e488]:
+          - generic [ref=e489]:
+            - generic [ref=e490]:
+              - img "Brasil·É" [ref=e491]
+              - generic [ref=e492]: Brasil·É
+            - paragraph [ref=e493]: "Brasil·É provides world-class support to international students: immersive Portuguese training, CELPE-Bras state exam preparation, and academic mobility to Brazil’s top universities."
+            - generic [ref=e494]:
+              - link " contact@brasil-e.com" [ref=e495] [cursor=pointer]:
+                - /url: mailto:contact@brasil-e.com
+                - generic [ref=e496]: 
+                - generic [ref=e498]: contact@brasil-e.com
+              - link " +55 61 99999-0000" [ref=e499] [cursor=pointer]:
+                - /url: tel:+556199999-0000
+                - generic [ref=e500]: 
+                - generic [ref=e502]: +55 61 99999-0000
+          - generic [ref=e503]:
+            - heading "Our Programs" [level=4] [ref=e504]
+            - list [ref=e505]:
+              - listitem [ref=e506]:
+                - link "Linguistic Immersion (Brasília)" [ref=e507] [cursor=pointer]:
+                  - /url: "#formations"
+              - listitem [ref=e508]:
+                - link "Live Online Portuguese Courses" [ref=e509] [cursor=pointer]:
+                  - /url: "#formations"
+              - listitem [ref=e510]:
+                - link "CELPE-Bras Exam Preparation" [ref=e511] [cursor=pointer]:
+                  - /url: "#formations"
+              - listitem [ref=e512]:
+                - link "Partner Pre-University Pathway" [ref=e513] [cursor=pointer]:
+                  - /url: "#formations"
+              - listitem [ref=e514]:
+                - link "Phonetics & Speaking Practice" [ref=e515] [cursor=pointer]:
+                  - /url: "#formations"
+          - generic [ref=e516]:
+            - heading [level=4] [ref=e517]:
+              - link "About Brasil·É" [ref=e518] [cursor=pointer]:
+                - /url: /a-propos
+            - list [ref=e519]:
+              - listitem [ref=e520]:
+                - link "About the Project" [ref=e521] [cursor=pointer]:
+                  - /url: /a-propos
+              - listitem [ref=e522]:
+                - link "Why Choose Brazil" [ref=e523] [cursor=pointer]:
+                  - /url: "#formations"
+              - listitem [ref=e524]:
+                - link "Partner Universities" [ref=e525] [cursor=pointer]:
+                  - /url: "#partenaires"
+              - listitem [ref=e526]:
+                - link "85% Contractual Guarantee" [ref=e527] [cursor=pointer]:
+                  - /url: "#garantie"
+              - listitem [ref=e528]:
+                - link "VITEM IV Visa Process" [ref=e529] [cursor=pointer]:
+                  - /url: "#timeline"
+              - listitem [ref=e530]:
+                - link "Frequently Asked Questions" [ref=e531] [cursor=pointer]:
+                  - /url: "#faq"
+              - listitem [ref=e532]:
+                - link "Legal Notice & Privacy" [ref=e533] [cursor=pointer]:
+                  - /url: "#garantie"
+          - generic [ref=e534]:
+            - heading "Our Campuses" [level=4] [ref=e535]
+            - generic [ref=e536]:
+              - generic [ref=e537] [cursor=pointer]:
+                - generic [ref=e538]: DF
+                - generic [ref=e539]: CAMPUS BRASÍLIA
+              - generic [ref=e540] [cursor=pointer]:
+                - generic [ref=e541]: SP
+                - generic [ref=e542]: CAMPUS SÃO PAULO
+              - generic [ref=e543] [cursor=pointer]:
+                - generic [ref=e544]: RJ
+                - generic [ref=e545]: CAMPUS RIO DE JANEIRO
+              - generic [ref=e546] [cursor=pointer]:
+                - generic [ref=e547]: MG
+                - generic [ref=e548]: CAMPUS BELO HORIZONTE
+              - generic [ref=e549] [cursor=pointer]:
+                - generic [ref=e550]: RS
+                - generic [ref=e551]: CAMPUS PORTO ALEGRE
+              - generic [ref=e552] [cursor=pointer]:
+                - generic [ref=e553]: OL
+                - generic [ref=e554]: ONLINE CAMPUS
+        - generic [ref=e555]: Copyright © 2026 Brasil·É

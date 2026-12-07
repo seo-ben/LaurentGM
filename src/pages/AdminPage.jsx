@@ -29,7 +29,9 @@ import {
   CreditCard,
   AlertTriangle,
   DollarSign,
-  FileText
+  FileText,
+  Clock,
+  Ban
 } from 'lucide-react';
 import {
   getStoredSlides,
@@ -45,6 +47,13 @@ import {
   getStoredBlogs,
   saveStoredBlogs,
   resetStoredBlogs,
+  BOOKING_TIME_SLOTS,
+  getStoredAppointments,
+  getStoredBlockedSlots,
+  isAppointmentActive,
+  confirmStoredAppointment,
+  releaseStoredAppointment,
+  toggleBlockedSlot,
   getCloudinaryConfig,
   saveCloudinaryConfig,
   uploadToCloudinary,
@@ -108,6 +117,25 @@ export function AdminPage({ onNavigate }) {
   const [blogUploadProgress, setBlogUploadProgress] = useState(0);
   const [savingBlog, setSavingBlog] = useState(false);
   const blogFileInputRef = useRef(null);
+
+  // -------------------------------------------------------------
+  // RENDEZ-VOUS & CRÉNEAUX BLOQUÉS
+  // -------------------------------------------------------------
+  const [appointments, setAppointments] = useState(() => getStoredAppointments());
+  const [blockedSlots, setBlockedSlots] = useState(() => getStoredBlockedSlots());
+  const [blockDate, setBlockDate] = useState(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  });
+
+  useEffect(() => {
+    const refreshApts = () => {
+      setAppointments(getStoredAppointments());
+      setBlockedSlots(getStoredBlockedSlots());
+    };
+    window.addEventListener('lgm_appointments_updated', refreshApts);
+    return () => window.removeEventListener('lgm_appointments_updated', refreshApts);
+  }, []);
 
   const handleCopyStripeUrl = (text, key) => {
     if (navigator?.clipboard) {
@@ -1078,6 +1106,18 @@ export function AdminPage({ onNavigate }) {
             <FileText size={18} />
             <span>Blog & Recherche</span>
             <span className="admin-tab-count">{blogs.length}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`admin-tab-item ${activeTab === 'appointments' ? 'active' : ''}`}
+            onClick={() => setActiveTab('appointments')}
+          >
+            <Calendar size={18} />
+            <span>Rendez-vous & Créneaux</span>
+            <span className="admin-tab-count">
+              {appointments.filter((a) => isAppointmentActive(a)).length}
+            </span>
           </button>
 
           <button
@@ -2478,6 +2518,251 @@ export function AdminPage({ onNavigate }) {
                 </div>
               </div>
             ))}
+          </div>
+        </main>
+      )}
+
+      {/* =========================================================
+          CONTENU : ONGLET 6 - RENDEZ-VOUS & CRÉNEAUX BLOQUÉS
+         ========================================================= */}
+      {activeTab === 'appointments' && (
+        <main className="container admin-main-content">
+          <div style={{ marginBottom: '24px' }}>
+            <h2 className="admin-section-title" style={{ marginBottom: '4px' }}>
+              Contrôle des Rendez-vous & Créneaux Horaires
+            </h2>
+            <p className="admin-section-subtitle" style={{ margin: 0 }}>
+              Empêchez les doubles réservations : confirmez les rendez-vous payés, libérez un créneau ou bloquez vos heures d’indisponibilité.
+            </p>
+          </div>
+
+          {/* Blocage manuel de créneaux */}
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '16px',
+              border: '1px solid #e2e8f0',
+              padding: '22px',
+              marginBottom: '24px'
+            }}
+          >
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '16px' }}>
+              <div>
+                <h3 style={{ margin: '0 0 4px 0', fontSize: '1.05rem', fontWeight: 800, color: '#0f172a' }}>
+                  Bloquer ou débloquer une date / heure manuellement
+                </h3>
+                <p style={{ margin: 0, fontSize: '0.84rem', color: '#64748b' }}>
+                  Cliquez sur une heure pour la marquer comme indisponible (rouge) ou libre (vert).
+                </p>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <input
+                  type="date"
+                  value={blockDate}
+                  onChange={(e) => setBlockDate(e.target.value)}
+                  style={{ padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.9rem', fontWeight: 600 }}
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await toggleBlockedSlot(blockDate, 'ALL');
+                    setBlockedSlots(getStoredBlockedSlots());
+                    showNotif('success', 'Disponibilité de la journée mise à jour.');
+                  }}
+                  style={{
+                    padding: '9px 14px',
+                    borderRadius: '10px',
+                    border: blockedSlots.includes(`${blockDate}|ALL`) ? '1px solid #16a34a' : '1px solid #dc2626',
+                    backgroundColor: blockedSlots.includes(`${blockDate}|ALL`) ? '#f0fdf4' : '#fef2f2',
+                    color: blockedSlots.includes(`${blockDate}|ALL`) ? '#15803d' : '#dc2626',
+                    fontWeight: 700,
+                    fontSize: '0.84rem',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px'
+                  }}
+                >
+                  <Ban size={15} />
+                  <span>
+                    {blockedSlots.includes(`${blockDate}|ALL`)
+                      ? 'Débloquer toute la journée'
+                      : 'Bloquer toute la journée'}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(115px, 1fr))', gap: '10px' }}>
+              {BOOKING_TIME_SLOTS.map((timeStr) => {
+                const isDayBlocked = blockedSlots.includes(`${blockDate}|ALL`);
+                const isManuallyBlocked = blockedSlots.includes(`${blockDate}|${timeStr}`);
+                const hasActiveBooking = appointments.some(
+                  (a) => a.date === blockDate && a.time === timeStr && isAppointmentActive(a)
+                );
+                const isBlocked = isDayBlocked || isManuallyBlocked;
+                return (
+                  <button
+                    key={timeStr}
+                    type="button"
+                    disabled={isDayBlocked}
+                    onClick={async () => {
+                      await toggleBlockedSlot(blockDate, timeStr);
+                      setBlockedSlots(getStoredBlockedSlots());
+                    }}
+                    style={{
+                      padding: '10px 8px',
+                      borderRadius: '10px',
+                      border: isBlocked
+                        ? '1px solid #fca5a5'
+                        : hasActiveBooking
+                        ? '1px solid #fcd34d'
+                        : '1px solid #86efac',
+                      backgroundColor: isBlocked
+                        ? '#fef2f2'
+                        : hasActiveBooking
+                        ? '#fffbeb'
+                        : '#f0fdf4',
+                      color: isBlocked
+                        ? '#dc2626'
+                        : hasActiveBooking
+                        ? '#b45309'
+                        : '#15803d',
+                      fontWeight: 700,
+                      fontSize: '0.86rem',
+                      cursor: isDayBlocked ? 'not-allowed' : 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      gap: '2px'
+                    }}
+                  >
+                    <span>{timeStr} GMT</span>
+                    <span style={{ fontSize: '0.7rem', fontWeight: 600 }}>
+                      {isBlocked ? 'Bloqué' : hasActiveBooking ? 'Réservé client' : 'Libre'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Liste des rendez-vous réservés */}
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '16px',
+              border: '1px solid #e2e8f0',
+              padding: '22px'
+            }}
+          >
+            <h3 style={{ margin: '0 0 16px 0', fontSize: '1.05rem', fontWeight: 800, color: '#0f172a' }}>
+              Rendez-vous enregistrés ({appointments.length})
+            </h3>
+
+            {appointments.length === 0 ? (
+              <p style={{ margin: 0, fontSize: '0.9rem', color: '#64748b' }}>
+                Aucun rendez-vous enregistré pour le moment.
+              </p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {appointments.map((apt) => {
+                  const active = isAppointmentActive(apt);
+                  const isConfirmed = apt.status === 'confirmed';
+                  return (
+                    <div
+                      key={apt.id}
+                      style={{
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '12px',
+                        padding: '14px 16px',
+                        backgroundColor: isConfirmed ? '#f0fdf4' : active ? '#fffbeb' : '#f8fafc',
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '12px'
+                      }}
+                    >
+                      <div style={{ flex: 1, minWidth: '240px' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                          <span style={{ fontWeight: 800, fontSize: '0.95rem', color: '#0f172a' }}>
+                            {apt.date} à {apt.time} GMT
+                          </span>
+                          <span
+                            style={{
+                              fontSize: '0.72rem',
+                              fontWeight: 800,
+                              padding: '2px 8px',
+                              borderRadius: '999px',
+                              backgroundColor: isConfirmed ? '#dcfce7' : active ? '#fef3c7' : '#e2e8f0',
+                              color: isConfirmed ? '#15803d' : active ? '#b45309' : '#475569'
+                            }}
+                          >
+                            {isConfirmed ? 'Confirmé' : active ? 'En attente (15 min)' : 'Expiré'}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: '0.86rem', color: '#334155', fontWeight: 600 }}>
+                          {apt.name || 'Sans nom'}
+                          {apt.company ? ` • ${apt.company}` : ''}
+                          {apt.phone ? ` • ${apt.phone}` : ''}
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: '#64748b', marginTop: '2px' }}>
+                          {apt.subject} {apt.price ? `(${apt.price} $)` : ''}
+                        </div>
+                        {apt.note && (
+                          <div style={{ fontSize: '0.8rem', color: '#475569', marginTop: '4px', fontStyle: 'italic' }}>
+                            « {apt.note} »
+                          </div>
+                        )}
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
+                        {!isConfirmed && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await confirmStoredAppointment(apt.id);
+                              setAppointments(getStoredAppointments());
+                              showNotif('success', `Rendez-vous du ${apt.date} à ${apt.time} confirmé !`);
+                            }}
+                            className="admin-btn-primary"
+                            style={{ padding: '8px 14px', fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                          >
+                            <Check size={15} />
+                            <span>Confirmer</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await releaseStoredAppointment(apt.id);
+                            setAppointments(getStoredAppointments());
+                            showNotif('success', `Créneau du ${apt.date} à ${apt.time} libéré.`);
+                          }}
+                          style={{
+                            padding: '8px 12px',
+                            fontSize: '0.82rem',
+                            borderRadius: '10px',
+                            border: '1px solid #fecaca',
+                            backgroundColor: '#fef2f2',
+                            color: '#dc2626',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px'
+                          }}
+                        >
+                          <Trash2 size={15} />
+                          <span>Libérer</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </main>
       )}

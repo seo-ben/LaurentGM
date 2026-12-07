@@ -382,32 +382,6 @@ export function PaymentConfirmationModal({
 
             <button
               type="button"
-              onClick={handleConfirmOnWhatsApp}
-              className="btn btn-whatsapp btn-block"
-              style={{
-                fontWeight: '700',
-                fontSize: '0.92rem',
-                padding: '12px 20px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                borderRadius: '12px',
-                cursor: 'pointer'
-              }}
-            >
-              <MessageSquare size={17} />
-              <span>
-                {isEn
-                  ? `Confirm slot first on WhatsApp (${CONTACT_INFO.whatsappDisplay})`
-                  : isPt
-                  ? `Confirmar horário primeiro no WhatsApp (${CONTACT_INFO.whatsappDisplay})`
-                  : `Valider mon créneau d'abord sur WhatsApp (${CONTACT_INFO.whatsappDisplay})`}
-              </span>
-            </button>
-
-            <button
-              type="button"
               onClick={onClose}
               style={{
                 background: 'none',
