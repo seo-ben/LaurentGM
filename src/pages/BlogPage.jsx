@@ -18,6 +18,11 @@ export function BlogPage({ onOpenBooking }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [articles, setArticles] = useState(() => getStoredBlogs(lang));
+  const [expandedIds, setExpandedIds] = useState({});
+
+  const toggleExpand = (id) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   useEffect(() => {
     setArticles(getStoredBlogs(lang));
@@ -281,50 +286,91 @@ export function BlogPage({ onOpenBooking }) {
                     fontSize: '1.02rem',
                     color: 'var(--text-secondary)',
                     lineHeight: 1.7,
-                    marginBottom: '20px'
+                    marginBottom: '18px'
                   }}
                 >
-                  {leadArticle.abstract}
+                  {leadArticle.showReadMore === false || expandedIds[leadArticle.id]
+                    ? (leadArticle.abstract || leadArticle.intro)
+                    : (leadArticle.intro || leadArticle.abstract)}
                 </p>
 
-                {/* Chronology List */}
-                <div style={{ marginBottom: '24px' }}>
-                  <div style={{ fontSize: '0.85rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '10px' }}>
-                    {isEn ? 'Historical AI Milestones:' : isPt ? 'Marcos Históricos da IA:' : "Jalons historiques de l'IA :"}
-                  </div>
-                  <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    {leadArticle.history.map((h) => (
-                      <li key={h.year} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                        <span style={{ color: 'var(--color-brand-primary)', fontWeight: '800', minWidth: '42px' }}>{h.year}</span>
-                        <span>{h.desc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                {(leadArticle.showReadMore === false || expandedIds[leadArticle.id]) && (
+                  <>
+                    {leadArticle.fullContent && (
+                      <p
+                        style={{
+                          fontSize: '0.96rem',
+                          color: 'var(--text-secondary)',
+                          lineHeight: 1.75,
+                          marginBottom: '20px',
+                          whiteSpace: 'pre-line'
+                        }}
+                      >
+                        {leadArticle.fullContent}
+                      </p>
+                    )}
 
-                {/* Subtle Takeaway Quote */}
-                <div
-                  style={{
-                    borderLeft: '3px solid var(--color-brand-primary)',
-                    paddingLeft: '16px',
-                    marginBottom: '24px',
-                    fontSize: '0.92rem',
-                    color: 'var(--text-primary)',
-                    lineHeight: 1.6,
-                    fontStyle: 'italic'
-                  }}
-                >
-                  « {leadArticle.keyTakeaway} »
-                </div>
+                    {/* Chronology List */}
+                    {Array.isArray(leadArticle.history) && leadArticle.history.length > 0 && (
+                      <div style={{ marginBottom: '24px' }}>
+                        <div style={{ fontSize: '0.85rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '10px' }}>
+                          {isEn ? 'Historical AI Milestones:' : isPt ? 'Marcos Históricos da IA:' : "Jalons historiques de l'IA :"}
+                        </div>
+                        <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                          {leadArticle.history.map((h) => (
+                            <li key={h.year} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                              <span style={{ color: 'var(--color-brand-primary)', fontWeight: '800', minWidth: '42px' }}>{h.year}</span>
+                              <span>{h.desc}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
 
-                {/* Action CTA */}
-                <button
-                  onClick={() => handleOpenArticleBooking(leadArticle)}
-                  className="btn btn-whatsapp btn-sm"
-                >
-                  <MessageSquare size={16} />
-                  <span>{isEn ? 'Discuss this research' : isPt ? 'Conversar sobre este tema' : 'Échanger sur ce sujet'}</span>
-                </button>
+                    {/* Subtle Takeaway Quote */}
+                    {leadArticle.keyTakeaway && (
+                      <div
+                        style={{
+                          borderLeft: '3px solid var(--color-brand-primary)',
+                          paddingLeft: '16px',
+                          marginBottom: '24px',
+                          fontSize: '0.92rem',
+                          color: 'var(--text-primary)',
+                          lineHeight: 1.6,
+                          fontStyle: 'italic'
+                        }}
+                      >
+                        « {leadArticle.keyTakeaway} »
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* Action CTAs */}
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+                  {leadArticle.showReadMore !== false && (
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(leadArticle.id)}
+                      className="btn btn-outline btn-sm"
+                    >
+                      <span>
+                        {expandedIds[leadArticle.id]
+                          ? (isEn ? 'Show less' : isPt ? 'Mostrar menos' : 'Réduire')
+                          : (isEn ? 'Read more' : isPt ? 'Ler mais' : 'Lire plus')}
+                      </span>
+                      <ArrowRight size={15} />
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() => handleOpenArticleBooking(leadArticle)}
+                    className="btn btn-whatsapp btn-sm"
+                  >
+                    <MessageSquare size={16} />
+                    <span>{isEn ? 'Discuss this research' : isPt ? 'Conversar sobre este tema' : 'Échanger sur ce sujet'}</span>
+                  </button>
+                </div>
               </div>
 
               {/* Right Column: Clean Editorial Visual */}
@@ -409,39 +455,61 @@ export function BlogPage({ onOpenBooking }) {
                     marginBottom: '14px'
                   }}
                 >
-                  {art.abstract}
+                  {art.showReadMore === false || expandedIds[art.id]
+                    ? (art.abstract || art.intro)
+                    : (art.intro || art.abstract)}
                 </p>
 
-                {art.history && (
-                  <div style={{ marginBottom: '14px' }}>
-                    <div style={{ fontSize: '0.82rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '6px' }}>
-                      {isEn ? 'Key Historical Milestones:' : isPt ? 'Marcos Históricos Chave:' : 'Jalons historiques clés :'}
-                    </div>
-                    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      {art.history.map((h) => (
-                        <li key={h.year} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                          <span style={{ color: 'var(--color-brand-primary)', fontWeight: '800', minWidth: '40px' }}>{h.year}</span>
-                          <span>{h.desc}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                {(art.showReadMore === false || expandedIds[art.id]) && (
+                  <>
+                    {art.fullContent && (
+                      <p
+                        style={{
+                          fontSize: '0.92rem',
+                          color: 'var(--text-secondary)',
+                          lineHeight: 1.7,
+                          marginBottom: '14px',
+                          whiteSpace: 'pre-line'
+                        }}
+                      >
+                        {art.fullContent}
+                      </p>
+                    )}
 
-                {/* Single concrete takeaway line */}
-                <div
-                  style={{
-                    fontSize: '0.86rem',
-                    color: 'var(--text-primary)',
-                    marginBottom: '14px',
-                    lineHeight: 1.5
-                  }}
-                >
-                  <strong style={{ color: 'var(--color-brand-primary)' }}>
-                    {isEn ? 'Key Takeaway: ' : isPt ? 'Síntese: ' : 'Synthèse : '}
-                  </strong>
-                  {art.keyTakeaway}
-                </div>
+                    {Array.isArray(art.history) && art.history.length > 0 && (
+                      <div style={{ marginBottom: '14px' }}>
+                        <div style={{ fontSize: '0.82rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '6px' }}>
+                          {isEn ? 'Key Historical Milestones:' : isPt ? 'Marcos Históricos Chave:' : 'Jalons historiques clés :'}
+                        </div>
+                        <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                          {art.history.map((h) => (
+                            <li key={h.year} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                              <span style={{ color: 'var(--color-brand-primary)', fontWeight: '800', minWidth: '40px' }}>{h.year}</span>
+                              <span>{h.desc}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* Single concrete takeaway line */}
+                    {art.keyTakeaway && (
+                      <div
+                        style={{
+                          fontSize: '0.86rem',
+                          color: 'var(--text-primary)',
+                          marginBottom: '14px',
+                          lineHeight: 1.5
+                        }}
+                      >
+                        <strong style={{ color: 'var(--color-brand-primary)' }}>
+                          {isEn ? 'Key Takeaway: ' : isPt ? 'Síntese: ' : 'Synthèse : '}
+                        </strong>
+                        {art.keyTakeaway}
+                      </div>
+                    )}
+                  </>
+                )}
 
                 {/* Sectors and CTA */}
                 <div
@@ -458,24 +526,52 @@ export function BlogPage({ onOpenBooking }) {
                     <strong>{isEn ? 'Sectors: ' : isPt ? 'Setores: ' : 'Secteurs : '}</strong>{art.sectors}
                   </span>
 
-                  <button
-                    onClick={() => handleOpenArticleBooking(art)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      padding: 0,
-                      color: 'var(--color-brand-primary)',
-                      fontWeight: '700',
-                      fontSize: '0.86rem',
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px'
-                    }}
-                  >
-                    <span>{isEn ? 'Discuss this paper' : isPt ? 'Conversar sobre este tema' : 'Échanger sur ce dossier'}</span>
-                    <ArrowRight size={14} />
-                  </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+                    {art.showReadMore !== false && (
+                      <button
+                        type="button"
+                        onClick={() => toggleExpand(art.id)}
+                        style={{
+                          background: 'rgba(13, 148, 136, 0.08)',
+                          border: '1px solid rgba(13, 148, 136, 0.25)',
+                          borderRadius: '999px',
+                          padding: '6px 14px',
+                          color: '#0f766e',
+                          fontWeight: '700',
+                          fontSize: '0.82rem',
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '5px'
+                        }}
+                      >
+                        <span>
+                          {expandedIds[art.id]
+                            ? (isEn ? 'Show less' : isPt ? 'Mostrar menos' : 'Réduire')
+                            : (isEn ? 'Read more' : isPt ? 'Ler mais' : 'Lire plus')}
+                        </span>
+                      </button>
+                    )}
+
+                    <button
+                      onClick={() => handleOpenArticleBooking(art)}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        padding: 0,
+                        color: 'var(--color-brand-primary)',
+                        fontWeight: '700',
+                        fontSize: '0.86rem',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px'
+                      }}
+                    >
+                      <span>{isEn ? 'Discuss this paper' : isPt ? 'Conversar sobre este tema' : 'Échanger sur ce dossier'}</span>
+                      <ArrowRight size={14} />
+                    </button>
+                  </div>
                 </div>
               </div>
 

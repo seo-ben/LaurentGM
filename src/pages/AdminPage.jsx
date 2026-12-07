@@ -290,10 +290,12 @@ export function AdminPage({ onNavigate }) {
       date: todayFr,
       readTime: '5 min de lecture',
       lead: false,
+      showReadMore: true,
       image: '/assets/ai-executive-lead.jpg',
       title: '',
       intro: '',
       abstract: '',
+      fullContent: '',
       keyTakeaway: '',
       sectors: '',
       whatsappPayload: ''
@@ -302,7 +304,7 @@ export function AdminPage({ onNavigate }) {
 
   const handleOpenEditBlog = (art) => {
     setEditingBlogId(art.id);
-    setBlogDraft({ ...art });
+    setBlogDraft({ ...art, showReadMore: art.showReadMore !== false, fullContent: art.fullContent || '' });
   };
 
   const handleCancelBlogEdit = () => {
@@ -352,6 +354,8 @@ export function AdminPage({ onNavigate }) {
       image: (blogDraft.image || '').trim() || '/assets/ai-executive-lead.jpg',
       intro: (blogDraft.intro || '').trim(),
       abstract: (blogDraft.abstract || '').trim(),
+      fullContent: (blogDraft.fullContent || '').trim(),
+      showReadMore: blogDraft.showReadMore !== false,
       keyTakeaway: (blogDraft.keyTakeaway || '').trim(),
       sectors: (blogDraft.sectors || '').trim(),
       whatsappPayload:
@@ -2394,6 +2398,19 @@ export function AdminPage({ onNavigate }) {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px', color: '#334155' }}>
+                    Suite de l’article (affichée au clic sur « Lire plus »)
+                  </label>
+                  <textarea
+                    rows={5}
+                    value={blogDraft.fullContent || ''}
+                    onChange={(e) => setBlogDraft((prev) => ({ ...prev, fullContent: e.target.value }))}
+                    placeholder="Rédigez ici la suite complète de l’article qui s’ouvrira quand le visiteur clique sur « Lire plus »..."
+                    style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.92rem' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, marginBottom: '6px', color: '#334155' }}>
                     Point clé à retenir
                   </label>
                   <textarea
@@ -2424,6 +2441,15 @@ export function AdminPage({ onNavigate }) {
                     onChange={(e) => setBlogDraft((prev) => ({ ...prev, lead: e.target.checked }))}
                   />
                   <span>Mettre en avant (Article à la Une en haut de la page Blog)</span>
+                </label>
+
+                <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.88rem', fontWeight: 700, color: '#0f766e' }}>
+                  <input
+                    type="checkbox"
+                    checked={blogDraft.showReadMore !== false}
+                    onChange={(e) => setBlogDraft((prev) => ({ ...prev, showReadMore: e.target.checked }))}
+                  />
+                  <span>Activer le bouton « Lire plus / Réduire » sur cet article</span>
                 </label>
               </div>
 
