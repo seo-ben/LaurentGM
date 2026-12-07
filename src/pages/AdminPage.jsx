@@ -47,7 +47,9 @@ import {
   getStoredBlogs,
   saveStoredBlogs,
   resetStoredBlogs,
-  BOOKING_TIME_SLOTS,
+  getStoredAvailableSlots,
+  saveStoredAvailableSlots,
+  resetStoredAvailableSlots,
   getStoredAppointments,
   getStoredBlockedSlots,
   isAppointmentActive,
@@ -123,6 +125,8 @@ export function AdminPage({ onNavigate }) {
   // -------------------------------------------------------------
   const [appointments, setAppointments] = useState(() => getStoredAppointments());
   const [blockedSlots, setBlockedSlots] = useState(() => getStoredBlockedSlots());
+  const [availableSlots, setAvailableSlots] = useState(() => getStoredAvailableSlots());
+  const [newSlotTime, setNewSlotTime] = useState('08:00');
   const [blockDate, setBlockDate] = useState(() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -132,6 +136,7 @@ export function AdminPage({ onNavigate }) {
     const refreshApts = () => {
       setAppointments(getStoredAppointments());
       setBlockedSlots(getStoredBlockedSlots());
+      setAvailableSlots(getStoredAvailableSlots());
     };
     window.addEventListener('lgm_appointments_updated', refreshApts);
     return () => window.removeEventListener('lgm_appointments_updated', refreshApts);
@@ -2532,8 +2537,118 @@ export function AdminPage({ onNavigate }) {
               Contrôle des Rendez-vous & Créneaux Horaires
             </h2>
             <p className="admin-section-subtitle" style={{ margin: 0 }}>
-              Empêchez les doubles réservations : confirmez les rendez-vous payés, libérez un créneau ou bloquez vos heures d’indisponibilité.
+              Empêchez les doubles réservations : configurez vos heures d’ouverture, confirmez les rendez-vous payés ou bloquez des créneaux.
             </p>
+          </div>
+
+          {/* Heures d'ouverture personnalisables */}
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '16px',
+              border: '1px solid #e2e8f0',
+              padding: '22px',
+              marginBottom: '24px'
+            }}
+          >
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '14px' }}>
+              <div>
+                <h3 style={{ margin: '0 0 4px 0', fontSize: '1.05rem', fontWeight: 800, color: '#0f172a' }}>
+                  Mes heures d’ouverture (GMT)
+                </h3>
+                <p style={{ margin: 0, fontSize: '0.84rem', color: '#64748b' }}>
+                  Ajoutez ou retirez les heures que les visiteurs peuvent choisir dans le formulaire Contact.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  await resetStoredAvailableSlots();
+                  setAvailableSlots(getStoredAvailableSlots());
+                  showNotif('success', 'Heures d’ouverture réinitialisées par défaut.');
+                }}
+                className="admin-btn-outline"
+                style={{ padding: '8px 12px', fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+              >
+                <RotateCcw size={14} />
+                <span>Réinitialiser</span>
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '16px' }}>
+              {availableSlots.map((timeStr) => (
+                <div
+                  key={timeStr}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '6px 12px',
+                    borderRadius: '999px',
+                    backgroundColor: '#f0fdfa',
+                    border: '1px solid #99f6e4',
+                    color: '#0f766e',
+                    fontWeight: 700,
+                    fontSize: '0.86rem'
+                  }}
+                >
+                  <Clock size={14} />
+                  <span>{timeStr} GMT</span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (availableSlots.length <= 1) {
+                        showNotif('error', 'Vous devez conserver au moins 1 heure disponible.');
+                        return;
+                      }
+                      const next = availableSlots.filter((tItem) => tItem !== timeStr);
+                      await saveStoredAvailableSlots(next);
+                      setAvailableSlots(getStoredAvailableSlots());
+                      showNotif('success', `Heure ${timeStr} retirée.`);
+                    }}
+                    title="Retirer cette heure"
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: '#dc2626',
+                      cursor: 'pointer',
+                      padding: '0 2px',
+                      display: 'inline-flex',
+                      alignItems: 'center'
+                    }}
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
+              <input
+                type="time"
+                value={newSlotTime}
+                onChange={(e) => setNewSlotTime(e.target.value)}
+                style={{ padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.92rem', fontWeight: 700 }}
+              />
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!newSlotTime) return;
+                  if (availableSlots.includes(newSlotTime)) {
+                    showNotif('error', `L’heure ${newSlotTime} existe déjà.`);
+                    return;
+                  }
+                  await saveStoredAvailableSlots([...availableSlots, newSlotTime]);
+                  setAvailableSlots(getStoredAvailableSlots());
+                  showNotif('success', `Heure ${newSlotTime} ajoutée aux disponibilités !`);
+                }}
+                className="admin-btn-primary"
+                style={{ padding: '9px 16px', fontSize: '0.86rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+              >
+                <Plus size={16} />
+                <span>Ajouter cette heure</span>
+              </button>
+            </div>
           </div>
 
           {/* Blocage manuel de créneaux */}
@@ -2594,7 +2709,7 @@ export function AdminPage({ onNavigate }) {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(115px, 1fr))', gap: '10px' }}>
-              {BOOKING_TIME_SLOTS.map((timeStr) => {
+              {availableSlots.map((timeStr) => {
                 const isDayBlocked = blockedSlots.includes(`${blockDate}|ALL`);
                 const isManuallyBlocked = blockedSlots.includes(`${blockDate}|${timeStr}`);
                 const hasActiveBooking = appointments.some(

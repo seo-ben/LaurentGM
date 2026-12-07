@@ -44,6 +44,7 @@ const STORAGE_KEY_STRIPE = 'lgm_stripe_config';
 const STORAGE_KEY_BLOGS = 'lgm_blogs_data';
 const STORAGE_KEY_APPOINTMENTS = 'lgm_appointments_data';
 const STORAGE_KEY_BLOCKED_SLOTS = 'lgm_blocked_slots_data';
+const STORAGE_KEY_AVAILABLE_SLOTS = 'lgm_available_slots_data';
 const STORAGE_KEY_CLOUDINARY = 'lgm_cloudinary_config';
 
 export const BOOKING_TIME_SLOTS = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];
@@ -100,6 +101,10 @@ if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
         localStorage.setItem(STORAGE_KEY_BLOCKED_SLOTS, JSON.stringify(data));
         if (updatedAt) localStorage.setItem(STORAGE_KEY_UPDATED_AT, updatedAt.toString());
         window.dispatchEvent(new CustomEvent('lgm_appointments_updated', { detail: data }));
+      } else if (type === 'availableSlots' && Array.isArray(data)) {
+        localStorage.setItem(STORAGE_KEY_AVAILABLE_SLOTS, JSON.stringify(data));
+        if (updatedAt) localStorage.setItem(STORAGE_KEY_UPDATED_AT, updatedAt.toString());
+        window.dispatchEvent(new CustomEvent('lgm_appointments_updated', { detail: data }));
       }
     };
   } catch (e) {}
@@ -138,7 +143,7 @@ if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('lgm_blogs_updated', { detail: parsed }));
       } catch (err) {}
     }
-    if (e.key === STORAGE_KEY_APPOINTMENTS || e.key === STORAGE_KEY_BLOCKED_SLOTS) {
+    if (e.key === STORAGE_KEY_APPOINTMENTS || e.key === STORAGE_KEY_BLOCKED_SLOTS || e.key === STORAGE_KEY_AVAILABLE_SLOTS) {
       window.dispatchEvent(new CustomEvent('lgm_appointments_updated'));
     }
   });
@@ -276,6 +281,19 @@ export async function syncRemoteData() {
           window.dispatchEvent(new CustomEvent('lgm_appointments_updated', { detail: data.blockedSlots }));
           if (broadcastChannel) {
             broadcastChannel.postMessage({ type: 'blockedSlots', data: data.blockedSlots, updatedAt: serverTime });
+          }
+          hasChanges = true;
+        }
+      }
+
+      if (Array.isArray(data.availableSlots)) {
+        const localRaw = localStorage.getItem(STORAGE_KEY_AVAILABLE_SLOTS);
+        const serverRaw = JSON.stringify(data.availableSlots);
+        if (localRaw !== serverRaw) {
+          localStorage.setItem(STORAGE_KEY_AVAILABLE_SLOTS, serverRaw);
+          window.dispatchEvent(new CustomEvent('lgm_appointments_updated', { detail: data.availableSlots }));
+          if (broadcastChannel) {
+            broadcastChannel.postMessage({ type: 'availableSlots', data: data.availableSlots, updatedAt: serverTime });
           }
           hasChanges = true;
         }
@@ -724,4 +742,39 @@ export async function toggleBlockedSlot(dateStr, timeStr = 'ALL') {
     ? current.filter((item) => item !== key)
     : [...current, key];
   return await saveStoredBlockedSlots(updated);
+}
+
+export function getStoredAvailableSlots() {
+  if (typeof window === 'undefined') return BOOKING_TIME_SLOTS;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_AVAILABLE_SLOTS);
+    if (!raw) return BOOKING_TIME_SLOTS;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      return parsed;
+    }
+  } catch (err) {}
+  return BOOKING_TIME_SLOTS;
+}
+
+export async function saveStoredAvailableSlots(slots) {
+  if (typeof window === 'undefined') return false;
+  try {
+    const cleaned = Array.from(new Set(slots.map((s) => String(s).trim()).filter(Boolean))).sort();
+    const now = Date.now();
+    localStorage.setItem(STORAGE_KEY_UPDATED_AT, now.toString());
+    localStorage.setItem(STORAGE_KEY_AVAILABLE_SLOTS, JSON.stringify(cleaned));
+    window.dispatchEvent(new CustomEvent('lgm_appointments_updated', { detail: cleaned }));
+    if (broadcastChannel) {
+      broadcastChannel.postMessage({ type: 'availableSlots', data: cleaned, updatedAt: now });
+    }
+    return await syncToServer({ availableSlots: cleaned });
+  } catch (err) {
+    console.error('Erreur sauvegarde heures disponibles:', err);
+    return false;
+  }
+}
+
+export async function resetStoredAvailableSlots() {
+  return await saveStoredAvailableSlots(BOOKING_TIME_SLOTS);
 }

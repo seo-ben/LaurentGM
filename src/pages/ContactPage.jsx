@@ -5,7 +5,7 @@ import { LinkedinIcon, FacebookIcon, TwitterXIcon, WhatsappIcon } from '../compo
 import { getStripeConfig } from '../utils/stripeConfig';
 import {
   getStoredPricing,
-  BOOKING_TIME_SLOTS,
+  getStoredAvailableSlots,
   getStoredAppointments,
   getStoredBlockedSlots,
   isSlotUnavailable,
@@ -21,6 +21,7 @@ export function ContactPage({ prefillData = null }) {
 
   const [appointments, setAppointments] = useState(() => getStoredAppointments());
   const [blockedSlots, setBlockedSlots] = useState(() => getStoredBlockedSlots());
+  const [availableSlots, setAvailableSlots] = useState(() => getStoredAvailableSlots());
 
   useEffect(() => {
     const refreshPricing = () => setPricing(getStoredPricing());
@@ -28,6 +29,7 @@ export function ContactPage({ prefillData = null }) {
     const refreshAppointments = () => {
       setAppointments(getStoredAppointments());
       setBlockedSlots(getStoredBlockedSlots());
+      setAvailableSlots(getStoredAvailableSlots());
     };
     window.addEventListener('lgm_pricing_updated', refreshPricing);
     window.addEventListener('lgm_stripe_updated', refreshStripe);
@@ -168,7 +170,8 @@ export function ContactPage({ prefillData = null }) {
   const [selectedTime, setSelectedTime] = useState(() => {
     const initialApts = getStoredAppointments();
     const initialBlocked = getStoredBlockedSlots();
-    return BOOKING_TIME_SLOTS.find((tSlot) => !isSlotUnavailable(todayStr, tSlot, initialApts, initialBlocked)) || '';
+    const initialSlots = getStoredAvailableSlots();
+    return initialSlots.find((tSlot) => !isSlotUnavailable(todayStr, tSlot, initialApts, initialBlocked)) || '';
   });
   const [slotError, setSlotError] = useState('');
   const [isReserving, setIsReserving] = useState(false);
@@ -178,11 +181,11 @@ export function ContactPage({ prefillData = null }) {
 
   // Si la date change ou un créneau devient pris, ajuster l'heure sélectionnée si besoin
   useEffect(() => {
-    if (selectedTime && isSlotUnavailable(selectedDate, selectedTime, appointments, blockedSlots)) {
-      const nextFree = BOOKING_TIME_SLOTS.find((tSlot) => !isSlotUnavailable(selectedDate, tSlot, appointments, blockedSlots)) || '';
+    if (!selectedTime || isSlotUnavailable(selectedDate, selectedTime, appointments, blockedSlots) || !availableSlots.includes(selectedTime)) {
+      const nextFree = availableSlots.find((tSlot) => !isSlotUnavailable(selectedDate, tSlot, appointments, blockedSlots)) || '';
       setSelectedTime(nextFree);
     }
-  }, [selectedDate, selectedTime, appointments, blockedSlots]);
+  }, [selectedDate, selectedTime, appointments, blockedSlots, availableSlots]);
 
   const formatDateDisplay = (dateStr) => {
     if (!dateStr) return '';
@@ -471,7 +474,7 @@ export function ContactPage({ prefillData = null }) {
                       gap: '8px'
                     }}
                   >
-                    {BOOKING_TIME_SLOTS.map((timeStr) => {
+                    {availableSlots.map((timeStr) => {
                       const unavailable = isSlotUnavailable(selectedDate, timeStr, appointments, blockedSlots);
                       const isSelected = !unavailable && selectedTime === timeStr;
                       return (
