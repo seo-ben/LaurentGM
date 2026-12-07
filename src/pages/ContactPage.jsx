@@ -303,10 +303,10 @@ export function ContactPage({ prefillData = null }) {
           </h1>
           <p className="page-description">
             {isEn
-              ? `All strategic scoping appointments are paid sessions (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}), with immediate online confirmation. Pay online to lock your priority slot, or prepare your details below to discuss on WhatsApp first.`
+              ? 'All strategic scoping appointments are paid sessions, with immediate online confirmation. Pay online to lock your priority slot, or prepare your details below to discuss on WhatsApp first.'
               : isPt
-              ? `Todas as sessões de alinhamento estratégico são consultas remuneradas (${stripeConfig.appointmentPrice} ${stripeConfig.currencySymbol}), com confirmação online imediata. Pague online para garantir seu horário prioritário ou preencha abaixo para falar primeiro no WhatsApp.`
-              : `Toutes les prises de rendez-vous et sessions de cadrage stratégique sont payantes (${stripeConfig.appointmentPrice} $), avec confirmation et règlement sécurisé en ligne. Réglez directement en ligne pour bloquer votre créneau en priorité, ou préparez vos disponibilités ci-dessous pour échanger d'abord sur WhatsApp.`}
+              ? 'Todas as sessões de alinhamento estratégico são consultas remuneradas, com confirmação online imediata. Pague online para garantir seu horário prioritário ou preencha abaixo para falar primeiro no WhatsApp.'
+              : 'Toutes les prises de rendez-vous et sessions de cadrage stratégique sont payantes, avec confirmation et règlement sécurisé en ligne. Réglez directement en ligne pour bloquer votre créneau en priorité, ou préparez vos disponibilités ci-dessous pour échanger d\'abord sur WhatsApp.'}
           </p>
         </div>
       </div>
