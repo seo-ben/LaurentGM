@@ -816,6 +816,7 @@ export function ContactPage({ prefillData = null }) {
         isOpen={showPaymentModal}
         onClose={() => setShowPaymentModal(false)}
         details={{
+          planId: selectedSubjectId,
           subject: selectedOption.label,
           name,
           company,

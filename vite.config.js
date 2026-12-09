@@ -13,6 +13,137 @@ function lgmBackendSyncPlugin() {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = req.url ? req.url.split('?')[0] : '';
+        if (url === '/api/create-checkout.php') {
+          const secretFilePath = path.resolve(__dirname, 'public/api/.stripe-secret.json');
+          const dataFilePath = path.resolve(__dirname, 'public/api/data.json');
+
+          const loadSecret = () => {
+            if (fs.existsSync(secretFilePath)) {
+              try {
+                const parsed = JSON.parse(fs.readFileSync(secretFilePath, 'utf-8'));
+                return (parsed?.secretKey || '').trim();
+              } catch {}
+            }
+            return '';
+          };
+
+          const getStatus = (key) => {
+            if (!key) return { configured: false, mode: null };
+            const mode = key.startsWith('sk_live_') ? 'live' : key.startsWith('sk_test_') ? 'test' : 'unknown';
+            return { configured: true, mode };
+          };
+
+          if (req.method === 'OPTIONS') {
+            res.setHeader('Access-Control-Allow-Origin', '*');
+            res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+            res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+            res.statusCode = 200;
+            res.end();
+            return;
+          }
+
+          if (req.method === 'GET') {
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.statusCode = 200;
+            res.end(JSON.stringify(getStatus(loadSecret())));
+            return;
+          }
+
+          if (req.method === 'POST') {
+            let body = '';
+            req.on('data', chunk => { body += chunk; });
+            req.on('end', async () => {
+              try {
+                const payload = JSON.parse(body || '{}');
+                res.setHeader('Content-Type', 'application/json; charset=utf-8');
+
+                if (payload.action === 'save_secret') {
+                  const newKey = String(payload.secretKey || '').trim();
+                  if (!newKey) {
+                    if (fs.existsSync(secretFilePath)) fs.unlinkSync(secretFilePath);
+                    res.statusCode = 200;
+                    res.end(JSON.stringify({ success: true, configured: false, mode: null }));
+                    return;
+                  }
+                  if (!newKey.startsWith('sk_test_') && !newKey.startsWith('sk_live_')) {
+                    res.statusCode = 400;
+                    res.end(JSON.stringify({ success: false, error: 'Clé secrète invalide (doit commencer par sk_test_ ou sk_live_).' }));
+                    return;
+                  }
+                  fs.writeFileSync(secretFilePath, JSON.stringify({ secretKey: newKey, updatedAt: new Date().toISOString() }, null, 2));
+                  res.statusCode = 200;
+                  res.end(JSON.stringify({ success: true, ...getStatus(newKey) }));
+                  return;
+                }
+
+                const secretKey = loadSecret();
+                if (!secretKey) {
+                  res.statusCode = 400;
+                  res.end(JSON.stringify({ success: false, code: 'NO_SECRET_KEY', error: 'Aucune clé secrète Stripe n’est configurée sur le serveur.' }));
+                  return;
+                }
+
+                const defaultPricing = {
+                  'annuel-individu': 100,
+                  'annuel-startup': 200,
+                  'annuel-pme': 600,
+                  'consult-basic': 90,
+                  'consult-business': 490,
+                  'consult-premium': 2000
+                };
+                let serverData = {};
+                if (fs.existsSync(dataFilePath)) {
+                  try { serverData = JSON.parse(fs.readFileSync(dataFilePath, 'utf-8')); } catch {}
+                }
+                const pricingMap = { ...defaultPricing, ...(serverData.pricing || {}) };
+                const stripeSettings = serverData.stripe || {};
+                const appointmentPrice = Number(stripeSettings.appointmentPrice ?? 90);
+                const currency = stripeSettings.currencySymbol === '€' ? 'eur' : 'usd';
+                const planId = String(payload.planId || 'cadrage').trim();
+                const amount = pricingMap[planId] !== undefined ? Number(pricingMap[planId]) : (appointmentPrice > 0 ? appointmentPrice : 90);
+                const unitAmount = Math.round((amount > 0 ? amount : 90) * 100);
+                const origin = String(payload.origin || 'http://localhost:3000').replace(/\/$/, '');
+
+                const descParts = [];
+                if (payload.slot) descParts.push(`Créneau : ${payload.slot}`);
+                if (payload.name) descParts.push(`Client : ${payload.name}`);
+                if (payload.phone) descParts.push(`Tél : ${payload.phone}`);
+
+                const form = new URLSearchParams({
+                  mode: 'payment',
+                  success_url: `${origin}/?paiement=succes&session_id={CHECKOUT_SESSION_ID}`,
+                  cancel_url: `${origin}/#contact`,
+                  'line_items[0][quantity]': '1',
+                  'line_items[0][price_data][currency]': currency,
+                  'line_items[0][price_data][unit_amount]': String(unitAmount),
+                  'line_items[0][price_data][product_data][name]': String(payload.subject || 'Consultation Stratégique LGM Consulting'),
+                  'line_items[0][price_data][product_data][description]': descParts.join(' | ') || 'Cabinet LGM Consulting & Innovations'
+                });
+
+                const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+                  method: 'POST',
+                  headers: {
+                    Authorization: `Bearer ${secretKey}`,
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                  },
+                  body: form.toString()
+                });
+                const stripeData = await stripeRes.json();
+                if (!stripeRes.ok || !stripeData.url) {
+                  res.statusCode = 400;
+                  res.end(JSON.stringify({ success: false, error: stripeData?.error?.message || 'Erreur Stripe.' }));
+                  return;
+                }
+                res.statusCode = 200;
+                res.end(JSON.stringify({ success: true, url: stripeData.url, amount, currency }));
+              } catch (err) {
+                res.statusCode = 500;
+                res.end(JSON.stringify({ success: false, error: err.message }));
+              }
+            });
+            return;
+          }
+        }
         if (url === '/api/data.php' || url === '/api/data.json') {
           const dataFilePath = path.resolve(__dirname, 'public/api/data.json');
 

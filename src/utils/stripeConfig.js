@@ -124,3 +124,82 @@ export function isStripeConfigured() {
     (config.paymentLinkUrl && config.paymentLinkUrl.trim().length > 10)
   );
 }
+
+/**
+ * Vérifie si la clé secrète Stripe est enregistrée côté serveur PHP
+ */
+export async function getStripeServerStatus() {
+  try {
+    const res = await fetch(`/api/create-checkout.php?t=${Date.now()}`, {
+      cache: 'no-store'
+    });
+    if (!res.ok) return { configured: false, mode: null };
+    const data = await res.json();
+    return {
+      configured: Boolean(data?.configured),
+      mode: data?.mode || null
+    };
+  } catch (e) {
+    return { configured: false, mode: null };
+  }
+}
+
+/**
+ * Enregistre la clé secrète Stripe (sk_live_... ou sk_test_...) uniquement côté serveur PHP
+ */
+export async function saveStripeSecretKey(secretKey) {
+  const res = await fetch('/api/create-checkout.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'save_secret',
+      secretKey: (secretKey || '').trim()
+    })
+  });
+  const data = await res.json();
+  if (!res.ok || !data?.success) {
+    throw new Error(data?.error || 'Impossible d’enregistrer la clé secrète Stripe.');
+  }
+  return data;
+}
+
+/**
+ * Crée une session Stripe Checkout dynamique au montant exact de la formule sélectionnée
+ */
+export async function createDynamicCheckoutSession({ planId, subject, name, phone, slot }) {
+  try {
+    const res = await fetch('/api/create-checkout.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'create_session',
+        planId: planId || 'cadrage',
+        subject: subject || 'Consultation Stratégique LGM Consulting',
+        name: name || '',
+        phone: phone || '',
+        slot: slot || '',
+        origin: typeof window !== 'undefined' ? window.location.origin : ''
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data?.success || !data?.url) {
+      return {
+        success: false,
+        code: data?.code || 'CHECKOUT_ERROR',
+        error: data?.error || 'Erreur lors de l’initialisation du paiement Stripe.'
+      };
+    }
+    return {
+      success: true,
+      url: data.url,
+      amount: data.amount,
+      currency: data.currency
+    };
+  } catch (err) {
+    return {
+      success: false,
+      code: 'NETWORK_ERROR',
+      error: err.message || 'Erreur réseau lors de la connexion à Stripe.'
+    };
+  }
+}

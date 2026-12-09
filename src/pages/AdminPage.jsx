@@ -61,7 +61,7 @@ import {
   uploadToCloudinary,
   DEFAULT_HERO_SLIDES
 } from '../utils/slidesStorage';
-import { getStripeConfig, saveStripeConfig, isStripeConfigured } from '../utils/stripeConfig';
+import { getStripeConfig, saveStripeConfig, isStripeConfigured, getStripeServerStatus, saveStripeSecretKey } from '../utils/stripeConfig';
 import { REALISATION_CATEGORIES, ANNUAL_PLANS, SPOT_PLANS } from '../data/content';
 import { BLOG_CATEGORIES_BY_LANG } from '../data/defaultBlogs';
 
@@ -105,7 +105,14 @@ export function AdminPage({ onNavigate }) {
   // CONFIGURATION STRIPE & PRIX
   // -------------------------------------------------------------
   const [stripeSettings, setStripeSettings] = useState(() => getStripeConfig());
+  const [stripeSecretInput, setStripeSecretInput] = useState('');
+  const [stripeServerStatus, setStripeServerStatus] = useState({ configured: false, mode: null });
+  const [savingStripe, setSavingStripe] = useState(false);
   const [copiedStripeUrl, setCopiedStripeUrl] = useState('');
+
+  useEffect(() => {
+    getStripeServerStatus().then(setStripeServerStatus);
+  }, []);
   const [pricingDraft, setPricingDraft] = useState(() => getStoredPricing());
   const [savingPricing, setSavingPricing] = useState(false);
 
@@ -483,13 +490,21 @@ export function AdminPage({ onNavigate }) {
   // -------------------------------------------------------------
   // STRIPE CONFIGURATION HANDLER
   // -------------------------------------------------------------
-  const handleSaveStripe = (e) => {
+  const handleSaveStripe = async (e) => {
     e.preventDefault();
+    setSavingStripe(true);
     try {
       saveStripeConfig(stripeSettings);
-      showNotif('success', 'Configuration Stripe enregistrée avec succès !');
+      if (stripeSecretInput.trim()) {
+        const serverRes = await saveStripeSecretKey(stripeSecretInput.trim());
+        setStripeServerStatus({ configured: Boolean(serverRes.configured), mode: serverRes.mode || null });
+        setStripeSecretInput('');
+      }
+      showNotif('success', 'Configuration Stripe enregistrée avec succès (montant automatique actif) !');
     } catch (err) {
-      showNotif('error', 'Erreur lors de la sauvegarde de la configuration Stripe.');
+      showNotif('error', err.message || 'Erreur lors de la sauvegarde de la configuration Stripe.');
+    } finally {
+      setSavingStripe(false);
     }
   };
 
@@ -1822,6 +1837,54 @@ export function AdminPage({ onNavigate }) {
                     </p>
                   </div>
 
+                  {/* Clé Secrète Stripe (stockée uniquement côté serveur PHP) */}
+                  <div
+                    style={{
+                      backgroundColor: '#f8fafc',
+                      border: '1.5px solid rgba(13, 148, 136, 0.35)',
+                      borderRadius: '12px',
+                      padding: '16px'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' }}>
+                      <label style={{ fontSize: '0.86rem', fontWeight: '800', color: '#0f172a' }}>
+                        Clé Secrète Stripe (Secret Key) — Paiement Dynamique Automatique *
+                      </label>
+                      <span
+                        style={{
+                          fontSize: '0.72rem',
+                          fontWeight: '800',
+                          padding: '3px 10px',
+                          borderRadius: '999px',
+                          backgroundColor: stripeServerStatus.configured ? '#dcfce7' : '#fef3c7',
+                          color: stripeServerStatus.configured ? '#15803d' : '#b45309'
+                        }}
+                      >
+                        {stripeServerStatus.configured
+                          ? `✓ Active côté serveur (${stripeServerStatus.mode === 'live' ? 'Mode Live' : 'Mode Test'})`
+                          : 'Non configurée sur le serveur'}
+                      </span>
+                    </div>
+                    <input
+                      type="password"
+                      placeholder={stripeServerStatus.configured ? '•••••••••••••••••••••••• (laisser vide pour conserver la clé actuelle)' : 'Ex: sk_live_51P... ou sk_test_51P...'}
+                      value={stripeSecretInput}
+                      onChange={(e) => setStripeSecretInput(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '12px 14px',
+                        borderRadius: '10px',
+                        border: '1.5px solid rgba(15, 23, 42, 0.15)',
+                        fontFamily: 'monospace',
+                        fontSize: '0.9rem',
+                        backgroundColor: '#ffffff'
+                      }}
+                    />
+                    <p style={{ fontSize: '0.78rem', color: '#475569', marginTop: '6px', marginBottom: 0, lineHeight: 1.45 }}>
+                      Stockée uniquement côté serveur PHP (jamais exposée aux visiteurs). Une fois enregistrée, Stripe facture automatiquement le <strong>montant exact</strong> choisi par le client (90 $, 500 $, 800 $, etc.) sans créer de liens manuels.
+                    </p>
+                  </div>
+
                   {/* Lien de paiement direct (Payment Link) */}
                   <div>
                     <label style={{ display: 'block', fontSize: '0.86rem', fontWeight: '700', color: '#0f172a', marginBottom: '6px' }}>
@@ -2026,6 +2089,7 @@ export function AdminPage({ onNavigate }) {
                   <div style={{ display: 'flex', gap: '12px', marginTop: '16px' }}>
                     <button
                       type="submit"
+                      disabled={savingStripe}
                       className="btn btn-primary"
                       style={{
                         backgroundColor: '#6366f1',
@@ -2034,11 +2098,12 @@ export function AdminPage({ onNavigate }) {
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px',
-                        cursor: 'pointer'
+                        cursor: savingStripe ? 'wait' : 'pointer',
+                        opacity: savingStripe ? 0.8 : 1
                       }}
                     >
                       <Check size={18} />
-                      <span>Enregistrer la Configuration Stripe</span>
+                      <span>{savingStripe ? 'Enregistrement...' : 'Enregistrer la Configuration Stripe'}</span>
                     </button>
                   </div>
                 </div>

@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import {
   X,
   CreditCard,
@@ -15,7 +15,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { CONTACT_INFO } from '../data/content';
-import { getStripeConfig } from '../utils/stripeConfig';
+import { getStripeConfig, createDynamicCheckoutSession } from '../utils/stripeConfig';
 import { useLanguage } from '../i18n/LanguageContext';
 
 export function PaymentConfirmationModal({
@@ -26,6 +26,8 @@ export function PaymentConfirmationModal({
   const { lang, t } = useLanguage();
   const dialogRef = useRef(null);
   const stripeConfig = getStripeConfig();
+  const [isCreatingCheckout, setIsCreatingCheckout] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
 
   const isEn = lang === 'en';
   const isPt = lang === 'pt';
@@ -60,14 +62,32 @@ export function PaymentConfirmationModal({
     }
   };
 
-  // Action 1: Paiement par Carte
-  const handlePayByCard = () => {
-    const paymentUrl = (stripeConfig.paymentLinkUrl && stripeConfig.paymentLinkUrl.trim().length > 10)
-      ? stripeConfig.paymentLinkUrl.trim()
-      : 'https://buy.stripe.com/test_bJe14f75JfJC3IqbPZ43S00';
+  // Action 1: Paiement par Carte (Session Checkout dynamique au montant exact)
+  const handlePayByCard = async () => {
+    setCheckoutError('');
+    setIsCreatingCheckout(true);
+    const res = await createDynamicCheckoutSession({
+      planId: details.planId || 'cadrage',
+      subject,
+      name,
+      phone,
+      slot
+    });
+    setIsCreatingCheckout(false);
 
-    window.open(paymentUrl, '_blank', 'noopener,noreferrer');
-    onClose();
+    if (res.success && res.url) {
+      window.location.href = res.url;
+      return;
+    }
+
+    // Secours uniquement si la clé secrète n'est pas encore configurée sur le serveur
+    if (res.code === 'NO_SECRET_KEY' && stripeConfig.paymentLinkUrl && stripeConfig.paymentLinkUrl.trim().length > 10) {
+      window.open(stripeConfig.paymentLinkUrl.trim(), '_blank', 'noopener,noreferrer');
+      onClose();
+      return;
+    }
+
+    setCheckoutError(res.error || (isEn ? 'Unable to initialize Stripe checkout.' : isPt ? 'Não foi possível iniciar o pagamento Stripe.' : 'Impossible d’initialiser le paiement Stripe.'));
   };
 
   // Action 2: Transmettre sur WhatsApp
@@ -350,8 +370,24 @@ export function PaymentConfirmationModal({
 
           {/* Boutons d'Action Principaux */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {checkoutError && (
+              <div
+                style={{
+                  backgroundColor: '#fef2f2',
+                  border: '1px solid #fecaca',
+                  color: '#dc2626',
+                  borderRadius: '10px',
+                  padding: '10px 12px',
+                  fontSize: '0.82rem',
+                  fontWeight: '600'
+                }}
+              >
+                {checkoutError}
+              </div>
+            )}
             <button
               type="button"
+              disabled={isCreatingCheckout}
               onClick={handlePayByCard}
               className="btn btn-primary btn-block btn-lg"
               style={{
@@ -366,12 +402,15 @@ export function PaymentConfirmationModal({
                 gap: '10px',
                 boxShadow: '0 8px 20px rgba(13, 148, 136, 0.3)',
                 borderRadius: '12px',
-                cursor: 'pointer'
+                cursor: isCreatingCheckout ? 'wait' : 'pointer',
+                opacity: isCreatingCheckout ? 0.8 : 1
               }}
             >
               <CreditCard size={19} />
               <span>
-                {isEn
+                {isCreatingCheckout
+                  ? (isEn ? 'Redirecting to Stripe...' : isPt ? 'Redirecionando para o Stripe...' : 'Redirection vers Stripe...')
+                  : isEn
                   ? `Confirm & Pay by Card (${price} ${currencySymbol})`
                   : isPt
                   ? `Confirmar e Pagar por Cartão (${price} ${currencySymbol})`

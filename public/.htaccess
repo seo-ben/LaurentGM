@@ -22,7 +22,7 @@
 </IfModule>
 
 # Protection des fichiers sensibles
-<FilesMatch "(^\.env|composer\.json|package\.json)$">
+<FilesMatch "(^\.env|^\.stripe-secret|composer\.json|package\.json)$">
   Order allow,deny
   Deny from all
 </FilesMatch>
