@@ -76,6 +76,14 @@ export function PaymentConfirmationModal({
     setIsCreatingCheckout(false);
 
     if (res.success && res.url) {
+      try {
+        sessionStorage.setItem('lgm_last_checkout_info', JSON.stringify({
+          amount: res.amount ?? price,
+          currencySymbol,
+          productName: subject,
+          slot
+        }));
+      } catch {}
       window.location.href = res.url;
       return;
     }

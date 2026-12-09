@@ -203,3 +203,23 @@ export async function createDynamicCheckoutSession({ planId, subject, name, phon
     };
   }
 }
+
+/**
+ * Récupère le montant et la prestation réels d'une session Stripe Checkout après retour
+ */
+export async function verifyCheckoutSession(sessionId) {
+  if (!sessionId) return null;
+  try {
+    const res = await fetch(`/api/create-checkout.php?session_id=${encodeURIComponent(sessionId)}&t=${Date.now()}`, {
+      cache: 'no-store'
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data?.success && typeof data.amount === 'number') {
+      return data;
+    }
+    return null;
+  } catch (e) {
+    return null;
+  }
+}

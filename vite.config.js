@@ -44,8 +44,39 @@ function lgmBackendSyncPlugin() {
 
           if (req.method === 'GET') {
             res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            const secretKey = loadSecret();
+            const parsedUrl = new URL(req.url, 'http://localhost:3000');
+            const sessionId = (parsedUrl.searchParams.get('session_id') || '').trim();
+            if (sessionId && secretKey && sessionId.startsWith('cs_')) {
+              fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}?expand[]=line_items`, {
+                headers: { Authorization: `Bearer ${secretKey}` }
+              })
+                .then(r => r.json().then(data => ({ ok: r.ok, data })))
+                .then(({ ok, data }) => {
+                  if (ok && data && typeof data.amount_total === 'number') {
+                    const curr = String(data.currency || 'usd').toUpperCase() === 'EUR' ? '€' : '$';
+                    res.statusCode = 200;
+                    res.end(JSON.stringify({
+                      success: true,
+                      amount: data.amount_total / 100,
+                      currencySymbol: curr,
+                      productName: data?.line_items?.data?.[0]?.description || data?.metadata?.plan_id || '',
+                      slot: data?.metadata?.slot || '',
+                      paymentStatus: data.payment_status || 'paid'
+                    }));
+                  } else {
+                    res.statusCode = 400;
+                    res.end(JSON.stringify({ success: false, error: 'Session Stripe introuvable.' }));
+                  }
+                })
+                .catch(err => {
+                  res.statusCode = 500;
+                  res.end(JSON.stringify({ success: false, error: err.message }));
+                });
+              return;
+            }
             res.statusCode = 200;
-            res.end(JSON.stringify(getStatus(loadSecret())));
+            res.end(JSON.stringify(getStatus(secretKey)));
             return;
           }
 

@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useMemo } from 'react';
+import React, { useRef, useEffect, useMemo, useState } from 'react';
 import {
   Check,
   MessageSquare,
@@ -8,7 +8,7 @@ import {
   CreditCard
 } from 'lucide-react';
 import { CONTACT_INFO } from '../data/content';
-import { getStripeConfig } from '../utils/stripeConfig';
+import { getStripeConfig, verifyCheckoutSession } from '../utils/stripeConfig';
 import { useLanguage } from '../i18n/LanguageContext';
 
 export function PaymentSuccessModal({
@@ -18,8 +18,33 @@ export function PaymentSuccessModal({
   const { t, lang } = useLanguage();
   const dialogRef = useRef(null);
   const stripeConfig = getStripeConfig();
-  const price = stripeConfig.appointmentPrice || 90;
-  const currencySymbol = stripeConfig.currencySymbol || '$';
+
+  const [verifiedInfo, setVerifiedInfo] = useState(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      const raw = sessionStorage.getItem('lgm_last_checkout_info');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    if (!isOpen || typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get('session_id');
+    if (sessionId && sessionId.startsWith('cs_')) {
+      verifyCheckoutSession(sessionId).then((data) => {
+        if (data) {
+          setVerifiedInfo(data);
+        }
+      });
+    }
+  }, [isOpen]);
+
+  const price = verifiedInfo?.amount ?? stripeConfig.appointmentPrice ?? 90;
+  const currencySymbol = verifiedInfo?.currencySymbol || stripeConfig.currencySymbol || '$';
+  const serviceName = verifiedInfo?.productName || t('paymentSuccess.serviceValue') || 'Consultation (1h)';
 
   // Formatage de la date en direct selon la langue active
   const formattedDate = useMemo(() => {
@@ -74,11 +99,15 @@ export function PaymentSuccessModal({
   // Message WhatsApp multilingue sans mention de nom propre
   const whatsappMessage = useMemo(() => {
     const hello = t('paymentSuccess.msgHello') || "Bonjour,";
-    const paid = t('paymentSuccess.msgPaid') || `Je viens d'effectuer avec succès le règlement de ma consultation stratégique (${price} ${currencySymbol}) sur votre plateforme.`;
+    const paid = lang === 'en'
+      ? `I have just completed my payment (${price} ${currencySymbol}) on your platform.`
+      : lang === 'pt'
+      ? `Acabei de realizar com sucesso o meu pagamento (${price} ${currencySymbol}) na sua plataforma.`
+      : `Je viens d'effectuer avec succès le règlement (${price} ${currencySymbol}) sur votre plateforme.`;
     const contact = t('paymentSuccess.msgContact') || "Je vous contacte afin de convenir de la date et de l'heure de notre rendez-vous.";
     const refLabel = t('paymentSuccess.refLabel') || "Réf. Transaction";
     const serviceLabel = t('paymentSuccess.serviceLabel') || "Prestation";
-    const serviceVal = t('paymentSuccess.serviceValue') || "Consultation (1h)";
+    const serviceVal = serviceName;
     const amountLabel = lang === 'en' ? "Amount Paid" : lang === 'pt' ? "Valor Pago" : "Montant réglé";
     const thanks = lang === 'en' ? "Thank you!" : lang === 'pt' ? "Obrigado!" : "Merci !";
 
@@ -89,13 +118,14 @@ export function PaymentSuccessModal({
       ``,
       `*${refLabel} :* ${refNumber}`,
       `*${serviceLabel} :* ${serviceVal}`,
+      verifiedInfo?.slot ? `*${lang === 'en' ? 'Slot' : lang === 'pt' ? 'Horário' : 'Créneau'} :* ${verifiedInfo.slot}` : null,
       `*${amountLabel} :* ${price} ${currencySymbol}`,
       ``,
       contact,
       ``,
       thanks
-    ].join('\n');
-  }, [lang, price, currencySymbol, refNumber, t]);
+    ].filter((line) => line !== null).join('\n');
+  }, [lang, price, currencySymbol, refNumber, serviceName, verifiedInfo, t]);
 
   const whatsappUrl = `https://wa.me/${CONTACT_INFO.whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
 
@@ -252,7 +282,7 @@ export function PaymentSuccessModal({
           {/* Ligne Prestation */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ color: '#64748b' }}>{t('paymentSuccess.serviceLabel') || "Prestation"}</span>
-            <span style={{ fontWeight: '600', color: '#0f172a' }}>{t('paymentSuccess.serviceValue') || "Consultation (1h)"}</span>
+            <span style={{ fontWeight: '600', color: '#0f172a', textAlign: 'right', maxWidth: '62%' }}>{serviceName}</span>
           </div>
 
           {/* Ligne Mode de Paiement */}
