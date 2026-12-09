@@ -178,14 +178,16 @@ export function ContactPage({ prefillData = null }) {
   const [note, setNote] = useState('');
   const [rgpdConsent, setRgpdConsent] = useState(true);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [modalDetails, setModalDetails] = useState(null);
 
   // Si la date change ou un créneau devient pris, ajuster l'heure sélectionnée si besoin
   useEffect(() => {
+    if (showPaymentModal) return;
     if (!selectedTime || isSlotUnavailable(selectedDate, selectedTime, appointments, blockedSlots) || !availableSlots.includes(selectedTime)) {
       const nextFree = availableSlots.find((tSlot) => !isSlotUnavailable(selectedDate, tSlot, appointments, blockedSlots)) || '';
       setSelectedTime(nextFree);
     }
-  }, [selectedDate, selectedTime, appointments, blockedSlots, availableSlots]);
+  }, [selectedDate, selectedTime, appointments, blockedSlots, availableSlots, showPaymentModal]);
 
   const formatDateDisplay = (dateStr) => {
     if (!dateStr) return '';
@@ -288,6 +290,16 @@ export function ContactPage({ prefillData = null }) {
       );
       return;
     }
+    setModalDetails({
+      planId: selectedSubjectId,
+      subject: selectedOption.label,
+      name,
+      company,
+      phone,
+      slot,
+      note,
+      price: selectedPrice
+    });
     setAppointments(getStoredAppointments());
     setShowPaymentModal(true);
   };
@@ -814,8 +826,11 @@ export function ContactPage({ prefillData = null }) {
       {/* Modal de Confirmation de Paiement & Rendez-vous */}
       <PaymentConfirmationModal
         isOpen={showPaymentModal}
-        onClose={() => setShowPaymentModal(false)}
-        details={{
+        onClose={() => {
+          setShowPaymentModal(false);
+          setModalDetails(null);
+        }}
+        details={modalDetails || {
           planId: selectedSubjectId,
           subject: selectedOption.label,
           name,
