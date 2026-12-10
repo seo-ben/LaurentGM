@@ -206,8 +206,31 @@ export function ContactPage({ prefillData = null }) {
     }
   };
 
+  const formatLocalTimeFromGmt = (dateStr, timeStr) => {
+    if (!dateStr || !timeStr) return '';
+    try {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const [hh, mm] = timeStr.split(':').map(Number);
+      if (!y || !m || !d || Number.isNaN(hh)) return '';
+      const dt = new Date(Date.UTC(y, m - 1, d, hh, mm || 0, 0));
+      return dt.toLocaleTimeString(isEn ? 'en-US' : isPt ? 'pt-BR' : 'fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+    } catch {
+      return '';
+    }
+  };
+
+  const isNonGmtVisitor = typeof window !== 'undefined' && new Date().getTimezoneOffset() !== 0;
+
+  const selectedLocalTime = selectedDate && selectedTime
+    ? formatLocalTimeFromGmt(selectedDate, selectedTime)
+    : '';
+
   const slot = selectedDate && selectedTime
-    ? `${formatDateDisplay(selectedDate)} — ${selectedTime} GMT`
+    ? `${formatDateDisplay(selectedDate)} — ${selectedTime} GMT${isNonGmtVisitor && selectedLocalTime ? ` (${selectedLocalTime} ${isEn ? 'local' : isPt ? 'horário local' : 'heure locale'})` : ''}`
     : '';
 
   // Pré-remplir automatiquement le formulaire quand on arrive depuis un bouton (Tarifs, Services, Blog, etc.)
@@ -491,6 +514,7 @@ export function ContactPage({ prefillData = null }) {
                       const past = isSlotPast(selectedDate, timeStr);
                       const unavailable = isSlotUnavailable(selectedDate, timeStr, appointments, blockedSlots);
                       const isSelected = !unavailable && selectedTime === timeStr;
+                      const localTimeStr = isNonGmtVisitor ? formatLocalTimeFromGmt(selectedDate, timeStr) : '';
                       return (
                         <button
                           key={timeStr}
@@ -529,13 +553,25 @@ export function ContactPage({ prefillData = null }) {
                             transition: 'all 0.15s ease'
                           }}
                         >
-                          <span>{timeStr}</span>
-                          {unavailable && (
+                          <span>{timeStr} GMT</span>
+                          {unavailable ? (
                             <span style={{ fontSize: '0.65rem', fontWeight: '600', textDecoration: 'none' }}>
                               {past
                                 ? (isEn ? 'Past' : isPt ? 'Passado' : 'Passé')
                                 : (isEn ? 'Booked' : isPt ? 'Ocupado' : 'Réservé')}
                             </span>
+                          ) : (
+                            localTimeStr && (
+                              <span
+                                style={{
+                                  fontSize: '0.66rem',
+                                  fontWeight: '600',
+                                  color: isSelected ? 'rgba(255,255,255,0.9)' : '#64748b'
+                                }}
+                              >
+                                {localTimeStr} {isEn ? 'local' : isPt ? 'local' : 'chez vous'}
+                              </span>
+                            )
                           )}
                         </button>
                       );
