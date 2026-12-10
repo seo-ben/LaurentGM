@@ -687,8 +687,20 @@ export async function saveStoredBlockedSlots(blockedSlots) {
   }
 }
 
+export function isSlotPast(dateStr, timeStr, now = Date.now()) {
+  if (!dateStr || !timeStr) return false;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const [hh, mm] = timeStr.split(':').map(Number);
+  if (!y || !m || !d || Number.isNaN(hh)) return false;
+  const slotUtcMs = Date.UTC(y, m - 1, d, hh, mm || 0, 0);
+  return slotUtcMs <= now;
+}
+
 export function isSlotUnavailable(dateStr, timeStr, appointments = getStoredAppointments(), blockedSlots = getStoredBlockedSlots()) {
   if (!dateStr || !timeStr) return false;
+  if (isSlotPast(dateStr, timeStr)) {
+    return true;
+  }
   if (blockedSlots.includes(`${dateStr}|ALL`) || blockedSlots.includes(`${dateStr}|${timeStr}`)) {
     return true;
   }

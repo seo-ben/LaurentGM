@@ -8,6 +8,7 @@ import {
   getStoredAvailableSlots,
   getStoredAppointments,
   getStoredBlockedSlots,
+  isSlotPast,
   isSlotUnavailable,
   reserveAppointmentSlot
 } from '../utils/slidesStorage';
@@ -487,6 +488,7 @@ export function ContactPage({ prefillData = null }) {
                     }}
                   >
                     {availableSlots.map((timeStr) => {
+                      const past = isSlotPast(selectedDate, timeStr);
                       const unavailable = isSlotUnavailable(selectedDate, timeStr, appointments, blockedSlots);
                       const isSelected = !unavailable && selectedTime === timeStr;
                       return (
@@ -530,7 +532,9 @@ export function ContactPage({ prefillData = null }) {
                           <span>{timeStr}</span>
                           {unavailable && (
                             <span style={{ fontSize: '0.65rem', fontWeight: '600', textDecoration: 'none' }}>
-                              {isEn ? 'Booked' : isPt ? 'Ocupado' : 'Réservé'}
+                              {past
+                                ? (isEn ? 'Past' : isPt ? 'Passado' : 'Passé')
+                                : (isEn ? 'Booked' : isPt ? 'Ocupado' : 'Réservé')}
                             </span>
                           )}
                         </button>
